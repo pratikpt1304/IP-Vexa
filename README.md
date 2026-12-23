@@ -1,119 +1,141 @@
 <div align="center">
 
-<img src="extracted_app/vexa-logo.png" alt="Vexa Logo" width="140" />
+<img src="extracted_app/vexa-logo.png" alt="Vexa Logo" width="112" />
 
-# ✦ VEXA ✦
-### *The Ultimate Open-Source Neural Desktop Workspace & AI Companion*
+# Vexa
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-7c5cfc.svg?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-4f8eff.svg?style=for-the-badge&logo=linux&logoColor=white)]()
-[![Electron](https://img.shields.io/badge/Electron-v28.2.0-3dd6f5.svg?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
-[![Multi-LLM](https://img.shields.io/badge/Multi--LLM-NVIDIA%20NIM%20%7C%20Claude%203.5%20%7C%20GPT--4o-76b900.svg?style=for-the-badge&logo=nvidia&logoColor=white)]()
-[![Image-AI](https://img.shields.io/badge/Image%20AI-Pollinations%20SD-ff5555.svg?style=for-the-badge&logo=artstation&logoColor=white)]()
+**A minimal, real-time AI workspace with a 3D landing page, multi-LLM switching, cloud sync, image generation, and desktop automation.**
 
-<br/>
+[![Live Demo](https://img.shields.io/badge/Live%20App-vexa--ai--app.web.app-171717?style=flat-square&logo=firebase&logoColor=white)](https://vexa-ai-app.web.app)
+[![Groq](https://img.shields.io/badge/Default%20AI-Groq%20%7C%20gpt--oss--120b-171717?style=flat-square)](https://console.groq.com)
+[![Electron](https://img.shields.io/badge/Desktop-Electron%2028-171717?style=flat-square&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-171717?style=flat-square)](LICENSE)
 
-```
-  ___ _____    _____  _______  ___    /\     ___ 
- |_ _|  __ \  |  __ \|  ____| \  /  \  /  \   |_ _|
-  | || |__) | | |__) |  |__    \ \/    \/ /\ \   | | 
-  | ||  ___/  |  ___/|   __|    \  /\  / /__\ \  | | 
- |___|_|      |_|    |__|____/\  \/  \/_/    \_\|___|
-```
-
-**Vexa** is a privacy-first, ultra-fast, open-source desktop neural assistant built to integrate multi-provider AI models, AI image generation, project folder intelligence, OS shell control, and long-term self-learning memory into a sleek glassmorphic desktop environment.
-
-[Features](#-key-features) • [Slash Commands](#-slash-commands) • [AI Image Generator](#-ai-image-generator) • [Requirements](#-requirements--installation) • [Quick Start](#-quick-start-guide) • [Author & Connect](#-author--connect) • [License](#-license)
+[Live Landing Page](https://vexa-ai-app.web.app) &nbsp;·&nbsp; [Open Workspace](https://vexa-ai-app.web.app/app) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Slash Commands](#slash-commands) &nbsp;·&nbsp; [Run Locally](#run-locally)
 
 </div>
 
 ---
 
-## ⚡ Key Features
+## Overview
 
-- 🚀 **Universal Multi-LLM Engine**: Switch instantly between **NVIDIA NIM (Llama 3.1)**, **Anthropic Claude 3.5/4**, **OpenAI GPT-4o**, **DeepSeek R1**, **Google Gemini**, **Groq**, **OpenRouter**, and **Custom Endpoints**.
-- 🎨 **Built-In AI Image Generator (`/image`)**: Generate high-resolution AI artwork and visuals directly inside chat using Stable Diffusion models.
-- 📂 **Directory & Codebase Intelligence (`/scan`)**: Index software repositories with 1-click and automatically output a structured `VEXA_SUMMARY.md` project report.
-- 🎨 **Code & Artifact Side Canvas**: Dedicated slide-out panel for live code rendering, markdown documents, and math.
-- 🧠 **Self-Learning Long-Term Memory (`🧠 Memory`)**: Automatically extracts and retains user preferences, tech stack details, and project context across app restarts.
-- 🖥️ **Native System Shell Execution (`/cmd`, `/cpu`, `/ram`, `/ip`)**: Monitor system health (CPU/RAM/IP) and safely execute terminal commands inside chat.
-- 💬 **Multi-Thread Session Manager (`💬 Chats`)**: Organize, save, and switch between separate conversation threads seamlessly.
-- 📥 **1-Click Chat Export**: Export conversation threads directly into clean Markdown files.
-- 🎙️ **Continuous Hands-Free Voice Mode**: Hands-free voice recognition loop for seamless voice interactions.
-- 🔒 **Zero Telemetry & 100% Private**: Local credential storage with complete data sovereignty.
+**Vexa** combines a distraction-free, smoked-black frosted glass ChatGPT-style interface with real-time cloud persistence and desktop system control. Users sign in with **Email/Password** or **Google**, start chatting immediately via a fast server-side **Groq** proxy, and can switch to their own API key or provider anytime in **Settings**.
 
 ---
 
-## 💻 Slash Commands Reference
+## Features
 
-| Command | Action | Description |
+- **3D Interactive Landing Page** — Built with Three.js (floating wireframe icosahedron, matte obsidian core, orbital rings, drifting particles, and 3D hover-tilt Bento cards).
+- **Smoked-Black Glass Workspace** — Clean two-column layout with a collapsible sidebar, monochrome SVG icons, and zero clutter.
+- **Word-by-Word Streaming & Matrix Scan Loader** — Smooth ChatGPT-style token typing animation with an inline blinking cursor, Stop button (`AbortController`), and a monochrome 4×4 Matrix Scan thinking indicator.
+- **Default Groq AI + Multi-LLM Support** — Powered out of the box by **Groq (`openai/gpt-oss-120b`)** through a serverless proxy, with instant switching in Settings to **OpenAI**, **Anthropic Claude**, **Google Gemini**, **DeepSeek**, **NVIDIA NIM**, **OpenRouter**, or any **Custom OpenAI-compatible endpoint**.
+- **Mandatory Firebase Auth & Real-Time Firestore Sync** — Email/Password and Google Sign-In with live `onSnapshot` sync across devices for both chat threads (`users/{uid}/chat_sessions`) and learned memory (`users/{uid}/memory`).
+- **Inline AI Image Generation** — Type `/image <prompt>` to render artwork via FLUX.1 with a frosted shimmer loading skeleton.
+- **File Attachments & Drag-and-Drop** — Attach documents or code files directly into chat for analysis.
+- **Code & Artifact Canvas** — Syntax highlighting (`highlight.js`), LaTeX math (`KaTeX`), diagrams (`Mermaid`), and a slide-out Canvas panel.
+- **Command Palette (`Ctrl+K` / `Cmd+K`)** — Search and trigger any command, export, or settings action instantly.
+- **Desktop Companion (Electron)** — Scan local project folders (`VEXA_SUMMARY.md`), inspect CPU/RAM/IP health, and run shell commands natively on Windows/Linux/macOS.
+
+---
+
+## Slash Commands
+
+| Command | Availability | Description |
 | :--- | :--- | :--- |
-| `/image <prompt>` | **AI Image Generation** | Generates AI artwork/images from text descriptions |
-| `/scan` | **Directory Indexing** | Scans local code folder and creates `VEXA_SUMMARY.md` report |
-| `/memory` | **Memory Store** | View all self-learned facts and user preferences stored |
-| `/clear` | **Wipe Chat Screen** | Clears visible chat output while keeping learned memory intact |
-| `/export` | **Export Thread** | Exports full conversation log to a formatted `.md` file |
-| `/search` | **Toggle Live Web** | Enables/disables live web search context mode |
-| `/mode` | **Provider Setup** | Opens AI Provider & API Key Configuration modal |
-| `/cpu` | **CPU Metrics** | Runs native system CPU utilization check |
-| `/ram` | **RAM Metrics** | Checks available and total physical memory |
-| `/ip` | **Network Metrics** | Displays local network interfaces and IP addresses |
-| `/cmd <command>` | **OS Shell Exec** | Executes terminal commands in workspace |
-| `/joke` | **Developer Humor** | Generates a quick programming joke |
-| `/help` | **Master Menu** | Displays interactive master command reference |
+| `/image <prompt>` | Web + Desktop | Generate AI artwork inline using FLUX.1 |
+| `/memory` | Web + Desktop | View self-learned user preferences and facts |
+| `/export` | Web + Desktop | Export the current chat thread to a `.md` file |
+| `/clear` | Web + Desktop | Clear visible messages (keeps saved memory intact) |
+| `/search` | Web + Desktop | Toggle Web Search context mode |
+| `/mode` | Web + Desktop | Open AI Provider & API Key Settings |
+| `/joke` | Web + Desktop | Tell a programming joke |
+| `/pomodoro` | Web + Desktop | Start a 25-minute focus timer |
+| `/music` | Web + Desktop | Launch Spotify search via in-app prompt |
+| `/hacker` | Web + Desktop | Toggle hacker persona mode |
+| `/help` | Web + Desktop | Display the full command reference |
+| `/scan` | Desktop (Electron) | Index a local folder and generate `VEXA_SUMMARY.md` |
+| `/cpu` / `/ram` / `/ip` | Desktop (Electron) | View live CPU, memory, and network diagnostics |
+| `/cmd <command>` | Desktop (Electron) | Execute an OS terminal command |
 
 ---
 
-## 📋 Requirements & Installation
+## Architecture
 
-See [REQUIREMENTS.md](REQUIREMENTS.md) for full system requirements and 1-click dependency installation options:
-
-- **1-Click Windows Installer**: Double-click `install_requirements.bat`
-- **1-Click Linux/macOS Installer**: Run `./install_requirements.sh`
+```text
+User Browser / Electron App
+        │
+        ├──▶ Firebase Hosting (web_dist/index.html → 3D Landing, /app → Workspace)
+        ├──▶ Firebase Auth (Email/Password + Google OAuth)
+        ├──▶ Cloud Firestore (real-time onSnapshot: users/{uid}/chat_sessions & memory)
+        └──▶ Serverless Proxy (/api/chat → Netlify Function → Groq API using server env var)
+```
 
 ---
 
-## 🚀 Quick Start Guide
+## Project Structure
 
-### 1. Prerequisites
-- **Node.js**: v18.0.0 or higher
-- **npm** / **npx**
+```text
+IP-Vexa/
+├── extracted_app/
+│   ├── index.html          # Main Vexa workspace UI (Web + Electron)
+│   ├── landing.html        # Three.js 3D landing page
+│   ├── main.js             # Electron main process & IPC handlers
+│   ├── preload.js          # Secure contextBridge preload script
+│   ├── vexa-logo.png       # Minimal monochrome Vexa brand mark
+│   └── package.json        # Electron desktop config
+├── web_dist/               # Deployed Firebase Hosting bundle (index.html, app.html, vexa-logo.png)
+├── netlify/functions/
+│   └── chat.js             # Serverless Groq proxy (reads process.env.GROQ_API_KEY)
+├── firebase.json           # Multi-site Firebase Hosting & Firestore config
+├── firestore.rules         # Strict owner-only Firestore security rules
+├── netlify.toml            # Netlify build & /api/chat redirect config
+├── run_app.bat             # Windows quick launcher
+├── RUN_DESKTOP.vbs         # Silent Windows desktop launcher
+└── start_linux.sh          # Linux launcher
+```
 
-### 2. Installation & Run
+---
+
+## Run Locally
+
+### Web App
+Open `web_dist/` with any static server (or run `npx -y firebase-tools@latest emulators:start --only hosting`).
+
+### Electron Desktop App
+Requires **Node.js v18+**.
 
 ```bash
-# Navigate to application folder
-cd IP-Vexa/extracted_app
-
-# Install dependencies (if needed)
+cd extracted_app
 npm install
-
-# Launch Vexa
 npm start
 ```
 
-#### On Windows Portable Executable:
-- Simply double-click **`run_app.bat`** or **`RUN_DESKTOP.vbs`** in the root directory.
+- **Windows 1-click:** Run `install_requirements.bat` (or `run_app.bat` after installing).
+- **Linux:** Run `./start_linux.sh`.
+
+### Environment Variables (Server Proxy)
+Set the following in your serverless host (Netlify → Site configuration → Environment variables):
+
+| Variable | Description |
+| :--- | :--- |
+| `GROQ_API_KEY` | Your Groq API key from [console.groq.com/keys](https://console.groq.com/keys) (kept strictly server-side) |
 
 ---
 
-## 📄 License
+## Security & Privacy
 
-Distributed under the **MIT License**. Free for open-source and commercial distribution.
+- **Zero server secrets in Git:** `GROQ_API_KEY` lives exclusively in server-side environment variables inside the Netlify serverless function.
+- **Public Firebase Web Config:** The Firebase Web `apiKey` in client HTML is intentionally public; access control is strictly enforced by **Firebase Authentication** and **owner-only Cloud Firestore Security Rules** (`request.auth != null && request.auth.uid == userId`).
+- **Guest API override:** Personal API keys entered in **Settings** are stored only in the user's own browser `localStorage`.
 
 ---
 
-## 👨‍💻 Author & Connect
+## Author
 
-<div align="center">
+Built by **Pratik Thorat**
 
-### Built with ✦ by **Pratik Thorat**
+[Portfolio](https://pratik-pt1908.netlify.app) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/pratikpt1908) &nbsp;·&nbsp; [GitHub](https://github.com/pratikpt1304)
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-pratik--pt1908.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://pratik-pt1908.netlify.app)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Pratik%20Thorat-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/pratikpt1908)
-[![Instagram](https://img.shields.io/badge/Instagram-@pratik__pt1908-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/pratik_pt1908/)
+## License
 
-**Connect with me:**
-🌐 [Portfolio](https://pratik-pt1908.netlify.app) • 👔 [LinkedIn](https://www.linkedin.com/in/pratikpt1908) • 📸 [Instagram](https://www.instagram.com/pratik_pt1908/)
-
-</div>
+Distributed under the **MIT License**.
