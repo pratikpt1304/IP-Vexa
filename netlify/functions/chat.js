@@ -95,6 +95,47 @@ exports.handler = async (event) => {
       };
     }
 
+    // ── LIVE WEB SEARCH ROUTE: Gemini + Google Search Grounding ──
+    if (payload.webSearch === true && process.env.GEMINI_API_KEY) {
+      const geminiKey = process.env.GEMINI_API_KEY;
+      const lastUserMsg = [...(payload.messages || [])].reverse().find(m => m.role === 'user');
+      const queryText = (lastUserMsg && lastUserMsg.content) || '';
+      const sysMsg = (payload.messages || []).find(m => m.role === 'system')?.content || '';
+      const searchModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite'];
+      for (const modelName of searchModels) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 12000);
+          const gRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            {
+              method: 'POST',
+              signal: ctrl.signal,
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                system_instruction: sysMsg ? { parts: [{ text: sysMsg }] } : undefined,
+                contents: [{ role: 'user', parts: [{ text: queryText }] }],
+                tools: [{ google_search: {} }],
+                generationConfig: { maxOutputTokens: 768, temperature: 0.4 }
+              })
+            }
+          );
+          clearTimeout(timer);
+          const gData = await gRes.json();
+          const text = gData?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim();
+          if (gRes.ok && text) {
+            return {
+              statusCode: 200,
+              headers: { ...headers, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ choices: [{ message: { role: 'assistant', content: text } }] })
+            };
+          }
+        } catch (err) {
+          // Try next search model, then fall back to Groq
+        }
+      }
+    }
+
     // ── TEXT ROUTE: Ultra-fast Groq ──
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {

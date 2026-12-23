@@ -3173,7 +3173,8 @@ async function sendMessage() {
     }
     autoLearnUserContext(text);
     history.push({ role: 'user', content: displayUserText });
-    showTyping(imagePayloads.length ? 'Analyzing image…' : 'Vexa is thinking…');
+    const isWebOn = Boolean(document.getElementById('search-toggle')?.checked);
+    showTyping(imagePayloads.length ? 'Analyzing image…' : (isWebOn ? 'Searching the web…' : 'Vexa is thinking…'));
     try {
       const apiMsgs = history.slice(-10).map((m, idx, arr) =>
         idx === arr.length - 1 ? { role: 'user', content: modelContent } : { role: m.role, content: m.content }
@@ -3188,6 +3189,7 @@ async function sendMessage() {
           model: 'openai/gpt-oss-120b',
           messages: [{ role: 'system', content: SYSTEM + memoryBlock }, ...apiMsgs],
           images: imagePayloads,
+          webSearch: isWebOn,
           temperature: 0.7,
           max_tokens: 768
         })
