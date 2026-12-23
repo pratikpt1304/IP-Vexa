@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Vexa"/>
 <link rel="manifest" href="/manifest.json"/>
 <link rel="apple-touch-icon" href="/vexa-logo.png"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://api.deepseek.com https://api.groq.com https://openrouter.ai https://vexa-chat-mmn1.netlify.app https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com http://localhost:11434 http://127.0.0.1:11434 http://localhost:* http://127.0.0.1:* https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data: https://image.pollinations.ai https://*.pollinations.ai https://lh3.googleusercontent.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://api.deepseek.com https://api.groq.com https://openrouter.ai https://vexa-chat-mmn1.netlify.app https://emkc.org https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com http://localhost:11434 http://127.0.0.1:11434 http://localhost:* http://127.0.0.1:* https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data: https://image.pollinations.ai https://*.pollinations.ai https://lh3.googleusercontent.com;">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -1161,16 +1161,37 @@
     </div>
   </div>
 
-  <!-- Code & Artifact Canvas Panel -->
-  <div id="canvas-panel" style="display:none; width:45%; height:100%; border-left:1px solid rgba(255,255,255,0.1); background:rgba(18,20,30,0.48); backdrop-filter:blur(30px) saturate(180%); -webkit-backdrop-filter:blur(30px) saturate(180%); flex-direction:column; z-index:20;">
-    <div class="canvas-header" style="padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.04);">
-      <span style="font-weight:600; font-size:13px; color:rgba(255,255,255,0.92);">Code & Artifact Canvas</span>
-      <div style="display:flex; gap:8px; align-items:center;">
+  <!-- Code & Artifact Canvas + Built-in Multi-Language Compiler -->
+  <div id="canvas-panel" style="display:none; width:46%; height:100%; border-left:1px solid rgba(255,255,255,0.1); background:rgba(16,16,18,0.92); backdrop-filter:blur(30px) saturate(160%); -webkit-backdrop-filter:blur(30px) saturate(160%); flex-direction:column; z-index:20;">
+    <div class="canvas-header" style="padding:10px 14px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; gap:8px; background:rgba(255,255,255,0.03);">
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <span style="font-weight:600; font-size:12.5px; color:#fff; white-space:nowrap;">Code Runner</span>
+        <select id="canvas-lang-select" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); border-radius:999px; color:#fff; font-size:11px; padding:3px 10px; outline:none; cursor:pointer;">
+          <option value="java" style="background:#171717;">Java</option>
+          <option value="python" style="background:#171717;">Python</option>
+          <option value="javascript" style="background:#171717;">JavaScript</option>
+          <option value="c" style="background:#171717;">C</option>
+          <option value="cpp" style="background:#171717;">C++</option>
+          <option value="html" style="background:#171717;">HTML Preview</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button id="canvas-run-btn" onclick="runCanvasCode()" style="background:#f4f4f5; color:#09090b; border:none; border-radius:999px; padding:5px 13px; font-size:11.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Run
+        </button>
         <button onclick="copyCanvasText()" class="action-btn" style="padding:4px 10px; font-size:11px;">Copy</button>
         <button onclick="closeCanvas()" style="background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px; padding:0 4px;">✕</button>
       </div>
     </div>
-    <pre id="canvas-content" style="flex:1; padding:16px; margin:0; overflow:auto; font-family:'Fira Code','Courier New',monospace; font-size:12px; color:var(--text); background:rgba(0,0,0,0.3); line-height:1.6; border:none; border-radius:0;"></pre>
+    <textarea id="canvas-content" spellcheck="false" style="flex:1; min-height:48%; width:100%; padding:14px 16px; margin:0; overflow:auto; font-family:ui-monospace,'SF Mono','Fira Code',monospace; font-size:12.5px; color:#f4f4f5; background:rgba(0,0,0,0.42); line-height:1.6; border:none; outline:none; resize:none;"></textarea>
+    <div style="border-top:1px solid rgba(255,255,255,0.1); background:rgba(10,10,12,0.85); display:flex; flex-direction:column; height:36%; min-height:140px;">
+      <div style="padding:6px 14px; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Output</span>
+        <span id="canvas-status" style="font-size:10.5px; color:var(--muted);">Ready</span>
+      </div>
+      <pre id="canvas-output" style="flex:1; margin:0; padding:12px 14px; overflow:auto; font-family:ui-monospace,'SF Mono','Fira Code',monospace; font-size:12px; color:#e4e4e7; white-space:pre-wrap; word-break:break-word; line-height:1.55;">Click Run to compile and execute code.</pre>
+      <iframe id="canvas-preview" sandbox="allow-scripts" style="display:none; flex:1; width:100%; border:none; background:#fff;"></iframe>
+    </div>
   </div>
 </div>
 
@@ -2439,6 +2460,7 @@ function postProcessBubbleCodeBlocks(bub) {
       wrapper.innerHTML = `
         <span class="code-lang">${lang}</span>
         <div style="display:flex; gap:6px; align-items:center;">
+          <button class="copy-btn" onclick="openCanvas(this, true)">Run</button>
           <button class="copy-btn" onclick="openCanvas(this)">Canvas</button>
           <button class="copy-btn" onclick="copyCode(this, ${idx})">Copy</button>
         </div>
@@ -2489,13 +2511,119 @@ window.copyCode = (btn, idx) => {
   });
 };
 
-window.openCanvas = (btn) => {
-  const pre = btn.closest('pre');
-  const code = pre ? pre.querySelector('code').innerText : btn;
+function detectCompilerLang(raw) {
+  const l = (raw || '').toLowerCase();
+  if (l.includes('java') && !l.includes('javascript')) return 'java';
+  if (l.includes('py')) return 'python';
+  if (l === 'js' || l.includes('javascript') || l.includes('node')) return 'javascript';
+  if (l === 'cpp' || l.includes('c++')) return 'cpp';
+  if (l === 'c') return 'c';
+  if (l.includes('html') || l.includes('svg')) return 'html';
+  return 'python';
+}
+
+window.openCanvas = (btn, autoRun = false) => {
+  const pre = btn.closest ? btn.closest('pre') : null;
+  const codeEl = pre ? pre.querySelector('code') : null;
+  const code = codeEl ? codeEl.innerText : (typeof btn === 'string' ? btn : '');
+  const langLabel = pre ? (pre.querySelector('.code-lang')?.textContent || '') : '';
   const canvasPanel = document.getElementById('canvas-panel');
   const canvasContent = document.getElementById('canvas-content');
-  canvasContent.textContent = code;
-  canvasPanel.style.display = 'flex';
+  const langSelect = document.getElementById('canvas-lang-select');
+  if (canvasContent) canvasContent.value = code;
+  if (langSelect) langSelect.value = detectCompilerLang(langLabel);
+  if (canvasPanel) canvasPanel.style.display = 'flex';
+  if (autoRun) runCanvasCode();
+};
+
+window.runCanvasCode = async () => {
+  const code = (document.getElementById('canvas-content')?.value || '').trim();
+  const lang = document.getElementById('canvas-lang-select')?.value || 'python';
+  const outEl = document.getElementById('canvas-output');
+  const prevEl = document.getElementById('canvas-preview');
+  const statusEl = document.getElementById('canvas-status');
+  const runBtn = document.getElementById('canvas-run-btn');
+  if (!code) { showToast('Nothing to run', 'info'); return; }
+
+  // HTML Live Preview
+  if (lang === 'html') {
+    outEl.style.display = 'none';
+    prevEl.style.display = 'block';
+    prevEl.srcdoc = code;
+    if (statusEl) statusEl.textContent = 'Live Preview';
+    return;
+  }
+
+  prevEl.style.display = 'none';
+  outEl.style.display = 'block';
+
+  // Instant in-browser JavaScript runner
+  if (lang === 'javascript') {
+    const logs = [];
+    const fakeConsole = {
+      log: (...a) => logs.push(a.map(x => typeof x === 'object' ? JSON.stringify(x, null, 2) : String(x)).join(' ')),
+      error: (...a) => logs.push('ERROR: ' + a.join(' ')),
+      warn: (...a) => logs.push('WARN: ' + a.join(' '))
+    };
+    try {
+      const fn = new Function('console', code);
+      const ret = fn(fakeConsole);
+      if (ret !== undefined) logs.push(String(ret));
+      outEl.style.color = '#e4e4e7';
+      outEl.textContent = logs.length ? logs.join('\n') : '(Executed with no output)';
+      if (statusEl) statusEl.textContent = 'Done (local)';
+    } catch (e) {
+      outEl.style.color = '#ff6961';
+      outEl.textContent = e.stack || e.message;
+      if (statusEl) statusEl.textContent = 'Error';
+    }
+    return;
+  }
+
+  // Real cloud compiler via Piston API (Java, Python, C, C++)
+  const langMap = {
+    java: { language: 'java', version: '*', file: 'Main.java' },
+    python: { language: 'python', version: '*', file: 'main.py' },
+    c: { language: 'c', version: '*', file: 'main.c' },
+    cpp: { language: 'c++', version: '*', file: 'main.cpp' }
+  };
+  const cfg = langMap[lang] || langMap.python;
+  let finalCode = code;
+  if (lang === 'java') {
+    const m = code.match(/public\s+class\s+([A-Za-z0-9_]+)/);
+    if (m) cfg.file = `${m[1]}.java`;
+  }
+
+  if (runBtn) runBtn.disabled = true;
+  if (statusEl) statusEl.textContent = 'Compiling…';
+  outEl.style.color = '#a1a1aa';
+  outEl.textContent = `Running ${lang.toUpperCase()} code…`;
+
+  try {
+    const res = await fetch('https://emkc.org/api/v2/piston/execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        language: cfg.language,
+        version: cfg.version,
+        files: [{ name: cfg.file, content: finalCode }]
+      })
+    });
+    const data = await res.json();
+    const run = data.run || {};
+    const comp = data.compile || {};
+    const combined = [comp.stderr, run.stdout, run.stderr].filter(Boolean).join('\n').trim();
+    const hasErr = Boolean(comp.stderr) || (run.code !== undefined && run.code !== 0);
+    outEl.style.color = hasErr ? '#ff6961' : '#e4e4e7';
+    outEl.textContent = combined || '(Program exited with no output)';
+    if (statusEl) statusEl.textContent = hasErr ? `Exit ${run.code ?? 1}` : 'Exit 0';
+  } catch (e) {
+    outEl.style.color = '#ff6961';
+    outEl.textContent = 'Compiler error: ' + e.message;
+    if (statusEl) statusEl.textContent = 'Failed';
+  } finally {
+    if (runBtn) runBtn.disabled = false;
+  }
 };
 
 window.closeCanvas = () => {
@@ -2508,7 +2636,8 @@ window.toggleCanvasPanel = () => {
 };
 
 window.copyCanvasText = () => {
-  const code = document.getElementById('canvas-content').textContent;
+  const el = document.getElementById('canvas-content');
+  const code = el ? (el.value !== undefined ? el.value : el.textContent) : '';
   if (!code) return;
   navigator.clipboard.writeText(code);
   showToast('Canvas content copied to clipboard', 'success');
