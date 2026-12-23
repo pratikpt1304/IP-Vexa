@@ -273,9 +273,11 @@
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    border-radius: 20px;
+    border-radius: 18px;
     border-top-left-radius: 6px;
     max-width: 90%;
+    white-space: normal;
+    padding: 10px 15px 8px;
   }
   .bubble.ai pre {
     background: rgba(8, 10, 16, 0.62); border: 1px solid rgba(255, 255, 255, 0.1);
@@ -284,7 +286,9 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
   }
   .bubble.ai code { font-family: ui-monospace, 'SF Mono', 'Fira Code', Menlo, monospace; font-size: 12px; }
-  .bubble.ai p { margin:8px 0; }
+  .bubble.ai p { margin: 4px 0; }
+  .bubble.ai > p:first-child { margin-top: 0; }
+  .bubble.ai > p:last-of-type { margin-bottom: 0; }
   .bubble.ai ul, .bubble.ai ol { padding-left:20px; margin:8px 0; }
   .bubble.ai img { max-width:100%; height:auto; border-radius:14px; display:block; margin-top:8px; border:1px solid rgba(255,255,255,0.12); }
   
@@ -969,7 +973,7 @@
   }
 
   /* ── MESSAGE TIMESTAMP & ACTION PILLS ── */
-  .msg-meta { display: flex; align-items: center; gap: 6px; margin-top: 8px; opacity: 0.55; transition: opacity 0.2s; flex-wrap: wrap; }
+  .msg-meta { display: flex; align-items: center; gap: 6px; margin-top: 6px; opacity: 0.55; transition: opacity 0.2s; flex-wrap: wrap; }
   .bubble:hover .msg-meta { opacity: 1; }
   .msg-time { font-size: 10px; color: var(--muted); margin-right: 4px; }
   .msg-action-pill {
