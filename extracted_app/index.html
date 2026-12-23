@@ -491,9 +491,9 @@
     transform: translateX(2px);
   }
   .thread-card.active {
-    background: rgba(10,132,255,0.18);
-    border-color: rgba(100,210,255,0.4);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
   .thread-del-btn {
     background: none; border: none; color: var(--muted);
@@ -1021,17 +1021,29 @@
   .icon-btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.12); color: #fff; }
   #upload-btn:active { transform:scale(0.94); }
 
+  /* ── MOBILE SIDEBAR BACKDROP ── */
+  #sidebar-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    z-index: 1100;
+  }
+  #sidebar-backdrop.open { display: block; }
+
   /* ── MOBILE RESPONSIVE LAYOUT ── */
   @media (max-width: 768px) {
     body { height: 100dvh; }
     .tb-controls { display: none !important; }
     #history-sidebar {
       position: fixed !important;
-      top: 46px; left: 0; bottom: 0;
-      width: min(280px, 82vw) !important;
-      background: rgba(14, 14, 16, 0.94) !important;
-      box-shadow: 20px 0 60px rgba(0, 0, 0, 0.72);
-      z-index: 900 !important;
+      top: 0; left: 0; bottom: 0;
+      width: min(290px, 84vw) !important;
+      background: rgba(14, 14, 16, 0.98) !important;
+      box-shadow: 24px 0 60px rgba(0, 0, 0, 0.8);
+      z-index: 1200 !important;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      overflow-y: auto;
     }
     #chat { padding: 16px 12px !important; gap: 14px !important; }
     .msg-row { max-width: 96% !important; gap: 8px !important; }
@@ -1041,7 +1053,12 @@
     footer {
       padding: 6px 10px calc(10px + env(safe-area-inset-bottom)) !important;
     }
-    #user-input { font-size: 16px !important; }
+    #user-input {
+      font-size: 16px !important;
+      overflow-y: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
     #canvas-panel {
       position: fixed !important; inset: 46px 0 0 0 !important;
       width: 100% !important; z-index: 850 !important;
@@ -1078,6 +1095,7 @@
   </div>
 </div>
 
+<div id="sidebar-backdrop" onclick="toggleHistorySidebar()"></div>
 <!-- Main Workspace Container (2-Column ChatGPT Layout) -->
 <div id="workspace-container" style="display:flex; flex:1; min-height:0; overflow:hidden; position:relative;">
   <!-- Fixed Left Sidebar (open by default, collapsible) -->
@@ -1157,7 +1175,7 @@
     <button id="upload-btn" onclick="document.getElementById('file-input').click()" title="Attach files">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
     </button>
-    <textarea id="user-input" rows="1" placeholder="Ask Vexa anything or type /..."></textarea>
+    <textarea id="user-input" rows="1" placeholder="Ask Vexa…"></textarea>
     <button id="voice-btn" class="pulse-btn" onclick="toggleVoice()" title="Voice input">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
     </button>
@@ -1941,11 +1959,14 @@ let currentSessionId = localStorage.getItem('vexa_active_session_id') || ('sess_
 
 function toggleHistorySidebar() {
   const sb = document.getElementById('history-sidebar');
+  const bd = document.getElementById('sidebar-backdrop');
   if (sb.style.display === 'none' || !sb.style.display) {
     sb.style.display = 'flex';
+    if (bd && window.innerWidth <= 768) bd.classList.add('open');
     renderChatThreadsList();
   } else {
     sb.style.display = 'none';
+    if (bd) bd.classList.remove('open');
   }
 }
 
@@ -2009,6 +2030,12 @@ function switchChatSession(id) {
     history.forEach(m => addBubble(m.role === 'assistant' ? 'ai' : 'user', m.content, true));
   }
   renderChatThreadsList();
+  if (window.innerWidth <= 768) {
+    const sb = document.getElementById('history-sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
+    if (sb) sb.style.display = 'none';
+    if (bd) bd.classList.remove('open');
+  }
 }
 
 function deleteChatSession(id) {
