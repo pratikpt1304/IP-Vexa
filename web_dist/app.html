@@ -685,14 +685,16 @@
 
   /* ── SLASH COMMANDS UI (Frosted Popover) ── */
   #command-suggestions {
-    position:absolute; bottom:100%; left:20px; right:20px;
-    background:rgba(28,30,44,0.72);
-    backdrop-filter:blur(32px) saturate(180%);
-    -webkit-backdrop-filter:blur(32px) saturate(180%);
-    border:1px solid rgba(255,255,255,0.16);
-    border-radius:18px; margin-bottom:10px; display:none;
-    box-shadow:0 20px 50px rgba(0,0,0,0.55), var(--specular); z-index:100;
-    overflow:hidden;
+    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+    width: min(820px, calc(100% - 28px));
+    max-height: 290px; overflow-y: auto;
+    background: rgba(20, 20, 22, 0.92);
+    backdrop-filter: blur(32px) saturate(160%);
+    -webkit-backdrop-filter: blur(32px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px; margin-bottom: 10px; display: none;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.12);
+    z-index: 300;
   }
   .suggestion-item {
     padding:10px 15px; display:flex; align-items:center; gap:12px;
@@ -2621,11 +2623,11 @@ const COMMANDS = [
 function handleCommandInput(e) {
   const val = e.target.value;
   const sug = document.getElementById('command-suggestions');
-  
+  if (!sug) return;
   if (val.startsWith('/')) {
-    const query = val.toLowerCase();
-    const filtered = COMMANDS.filter(c => c.cmd.startsWith(query));
-    if (filtered.length > 0) {
+    const query = val.split(' ')[0].toLowerCase();
+    const filtered = (typeof COMMANDS !== 'undefined' ? COMMANDS : []).filter(c => c.cmd.toLowerCase().startsWith(query));
+    if (filtered.length > 0 && !val.includes(' ')) {
       sug.innerHTML = filtered.map(c => `
         <div class="suggestion-item" onclick="execSlashCommand('${c.cmd}')">
           <span class="suggestion-cmd">${c.cmd}</span>
@@ -2640,6 +2642,11 @@ function handleCommandInput(e) {
     sug.style.display = 'none';
   }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const ui = document.getElementById('user-input');
+  if (ui) ui.addEventListener('input', handleCommandInput);
+});
 
 async function execSlashCommand(cmd, arg = '') {
   const input = document.getElementById('user-input');
