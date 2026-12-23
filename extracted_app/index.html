@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Vexa"/>
 <link rel="manifest" href="/manifest.json"/>
 <link rel="apple-touch-icon" href="/vexa-logo.png"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://api.deepseek.com https://api.groq.com https://openrouter.ai https://vexa-chat-mmn1.netlify.app https://emkc.org https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com http://localhost:11434 http://127.0.0.1:11434 http://localhost:* http://127.0.0.1:* https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data: https://image.pollinations.ai https://*.pollinations.ai https://lh3.googleusercontent.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://api.deepseek.com https://api.groq.com https://openrouter.ai https://vexa-chat-mmn1.netlify.app https://wandbox.org https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com http://localhost:11434 http://127.0.0.1:11434 http://localhost:* http://127.0.0.1:* https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data: https://image.pollinations.ai https://*.pollinations.ai https://lh3.googleusercontent.com;">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -2585,18 +2585,17 @@ window.runCanvasCode = async () => {
     return;
   }
 
-  // Real cloud compiler via Piston API (Java, Python, C, C++)
-  const langMap = {
-    java: { language: 'java', version: '*', file: 'Main.java' },
-    python: { language: 'python', version: '*', file: 'main.py' },
-    c: { language: 'c', version: '*', file: 'main.c' },
-    cpp: { language: 'c++', version: '*', file: 'main.cpp' }
+  // Real free cloud compiler via Wandbox API (Java, Python, C, C++)
+  const compilerMap = {
+    java: 'openjdk-jdk-22+36',
+    python: 'cpython-head',
+    c: 'gcc-head-c',
+    cpp: 'gcc-head'
   };
-  const cfg = langMap[lang] || langMap.python;
+  const compiler = compilerMap[lang] || compilerMap.python;
   let finalCode = code;
   if (lang === 'java') {
-    const m = code.match(/public\s+class\s+([A-Za-z0-9_]+)/);
-    if (m) cfg.file = `${m[1]}.java`;
+    finalCode = code.replace(/public\s+class\s+/g, 'class ');
   }
 
   if (runBtn) runBtn.disabled = true;
@@ -2605,23 +2604,18 @@ window.runCanvasCode = async () => {
   outEl.textContent = `Running ${lang.toUpperCase()} code…`;
 
   try {
-    const res = await fetch('https://emkc.org/api/v2/piston/execute', {
+    const res = await fetch('https://wandbox.org/api/compile.json', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        language: cfg.language,
-        version: cfg.version,
-        files: [{ name: cfg.file, content: finalCode }]
-      })
+      body: JSON.stringify({ compiler, code: finalCode })
     });
     const data = await res.json();
-    const run = data.run || {};
-    const comp = data.compile || {};
-    const combined = [comp.stderr, run.stdout, run.stderr].filter(Boolean).join('\n').trim();
-    const hasErr = Boolean(comp.stderr) || (run.code !== undefined && run.code !== 0);
+    const combined = [data.compiler_error, data.program_output, data.program_error].filter(Boolean).join('\n').trim();
+    const exitCode = data.status !== undefined ? String(data.status) : '0';
+    const hasErr = Boolean(data.compiler_error) || exitCode !== '0';
     outEl.style.color = hasErr ? '#ff6961' : '#e4e4e7';
     outEl.textContent = combined || '(Program exited with no output)';
-    if (statusEl) statusEl.textContent = hasErr ? `Exit ${run.code ?? 1}` : 'Exit 0';
+    if (statusEl) statusEl.textContent = `Exit ${exitCode}`;
   } catch (e) {
     outEl.style.color = '#ff6961';
     outEl.textContent = 'Compiler error: ' + e.message;
