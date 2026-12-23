@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#09090b"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Vexa"/>
+<link rel="manifest" href="/manifest.json"/>
+<link rel="apple-touch-icon" href="/vexa-logo.png"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://api.deepseek.com https://api.groq.com https://openrouter.ai https://vexa-chat-mmn1.netlify.app https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com http://localhost:11434 http://127.0.0.1:11434 http://localhost:* http://127.0.0.1:* https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data: https://image.pollinations.ai https://*.pollinations.ai https://lh3.googleusercontent.com;">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -1013,6 +1020,33 @@
   }
   .icon-btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.12); color: #fff; }
   #upload-btn:active { transform:scale(0.94); }
+
+  /* ── MOBILE RESPONSIVE LAYOUT ── */
+  @media (max-width: 768px) {
+    body { height: 100dvh; }
+    .tb-controls { display: none !important; }
+    #history-sidebar {
+      position: fixed !important;
+      top: 46px; left: 0; bottom: 0;
+      width: min(280px, 82vw) !important;
+      background: rgba(14, 14, 16, 0.94) !important;
+      box-shadow: 20px 0 60px rgba(0, 0, 0, 0.72);
+      z-index: 900 !important;
+    }
+    #chat { padding: 16px 12px !important; gap: 14px !important; }
+    .msg-row { max-width: 96% !important; gap: 8px !important; }
+    .bubble.ai, .bubble.user { max-width: 100% !important; font-size: 14.5px !important; }
+    .welcome { padding: 24px 12px !important; min-height: auto !important; }
+    .welcome-title { font-size: 28px !important; }
+    footer {
+      padding: 6px 10px calc(10px + env(safe-area-inset-bottom)) !important;
+    }
+    #user-input { font-size: 16px !important; }
+    #canvas-panel {
+      position: fixed !important; inset: 46px 0 0 0 !important;
+      width: 100% !important; z-index: 850 !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1402,6 +1436,13 @@ window.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('search-toggle').checked = true;
   applyTheme(localStorage.getItem('vexa_theme_v2') || 'graphite');
+  if (window.innerWidth <= 768) {
+    const sb = document.getElementById('history-sidebar');
+    if (sb) sb.style.display = 'none';
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
   renderChatThreadsList();
   updateStatusUI();
   updateMuteUI();
