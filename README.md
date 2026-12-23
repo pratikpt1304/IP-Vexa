@@ -138,4 +138,4 @@ Built by **Pratik Thorat**
 
 ## License
 
-Distributed under the **MIT License**.
+Copyright © 2026 **Pratik Thorat**. Distributed under the [MIT License](LICENSE).
