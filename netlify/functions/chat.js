@@ -17,19 +17,75 @@ exports.handler = async (event) => {
     };
   }
 
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
-    return {
-      statusCode: 503,
-      headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        error: 'Default GROQ_API_KEY is not configured in Netlify environment variables yet.'
-      })
-    };
-  }
-
   try {
     const payload = JSON.parse(event.body || '{}');
+    const images = Array.isArray(payload.images) ? payload.images : [];
+
+    // ── VISION ROUTE: Google Gemini when user attaches/captures photo(s) ──
+    if (images.length > 0) {
+      const geminiKey = process.env.GEMINI_API_KEY;
+      if (!geminiKey) {
+        return {
+          statusCode: 200,
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            choices: [{
+              message: {
+                role: 'assistant',
+                content: 'Image received! To enable real AI vision (reading photos, screenshots, and camera shots), add a free **GEMINI_API_KEY** from Google AI Studio (`aistudio.google.com/apikey`) to **Netlify → Environment variables** and redeploy.'
+              }
+            }]
+          })
+        };
+      }
+
+      const lastUserMsg = [...(payload.messages || [])].reverse().find(m => m.role === 'user');
+      const promptText = (lastUserMsg && lastUserMsg.content) || 'Describe and analyze this image clearly and concisely.';
+      const parts = [{ text: promptText }];
+      images.forEach(img => {
+        if (img && img.data && img.mimeType) {
+          parts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
+        }
+      });
+
+      const gemRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ role: 'user', parts }] })
+        }
+      );
+      const gemData = await gemRes.json();
+      if (!gemRes.ok) {
+        return {
+          statusCode: gemRes.status,
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ error: gemData.error?.message || 'Gemini Vision API error' })
+        };
+      }
+      const reply = gemData?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim()
+        || 'Could not analyze the image. Please try another photo.';
+
+      return {
+        statusCode: 200,
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ choices: [{ message: { role: 'assistant', content: reply } }] })
+      };
+    }
+
+    // ── TEXT ROUTE: Ultra-fast Groq ──
+    const apiKey = process.env.GROQ_API_KEY;
+    if (!apiKey) {
+      return {
+        statusCode: 503,
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          error: 'Default GROQ_API_KEY is not configured in Netlify environment variables yet.'
+        })
+      };
+    }
+
     const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {

@@ -1172,8 +1172,12 @@
 
   <div class="input-row">
     <input type="file" id="file-input" style="display:none" multiple onchange="handleFileSelect(event)" />
+    <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleFileSelect(event)" />
     <button id="upload-btn" onclick="document.getElementById('file-input').click()" title="Attach files">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+    </button>
+    <button id="camera-btn" class="pulse-btn" onclick="document.getElementById('camera-input').click()" title="Take a photo with camera" style="flex-shrink:0;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
     </button>
     <textarea id="user-input" rows="1" placeholder="Ask Vexa…"></textarea>
     <button id="voice-btn" class="pulse-btn" onclick="toggleVoice()" title="Voice input">
@@ -2971,17 +2975,34 @@ async function sendMessage() {
       ? (currentFiles.length ? `${text}\n\nAttached: ${currentFiles.map(f => f.name).join(', ')}` : text)
       : `Attached: ${currentFiles.map(f => f.name).join(', ')}`;
     let modelContent = text || 'Analyze the attached file(s) clearly and concisely.';
+    const imagePayloads = [];
+    const imagePreviews = [];
     if (currentFiles.length > 0) {
       currentFiles.forEach(f => {
-        if (f.isImage) modelContent += `\n\n[Image attached: ${f.name}]`;
-        else modelContent += `\n\n--- FILE: ${f.name} ---\n${f.textContent || ''}\n---`;
+        if (f.isImage && f.data) {
+          imagePreviews.push(f.data);
+          const commaIdx = f.data.indexOf(',');
+          const b64 = commaIdx >= 0 ? f.data.slice(commaIdx + 1) : f.data;
+          imagePayloads.push({ mimeType: f.type || 'image/jpeg', data: b64 });
+        } else {
+          modelContent += `\n\n--- FILE: ${f.name} ---\n${f.textContent || ''}\n---`;
+        }
       });
       clearUpload();
     }
-    addBubble('user', displayUserText);
+    const userBub = addBubble('user', displayUserText);
+    if (imagePreviews.length > 0 && userBub) {
+      imagePreviews.forEach(src => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.style.cssText = 'display:block; max-width:220px; max-height:220px; border-radius:12px; margin-top:8px; border:1px solid rgba(255,255,255,0.16); object-fit:cover;';
+        userBub.appendChild(img);
+      });
+      chat.scrollTop = chat.scrollHeight;
+    }
     autoLearnUserContext(text);
     history.push({ role: 'user', content: displayUserText });
-    showTyping('Vexa is thinking…');
+    showTyping(imagePayloads.length ? 'Analyzing image…' : 'Vexa is thinking…');
     try {
       const apiMsgs = history.slice(-10).map((m, idx, arr) =>
         idx === arr.length - 1 ? { role: 'user', content: modelContent } : { role: m.role, content: m.content }
@@ -2992,6 +3013,7 @@ async function sendMessage() {
         body: JSON.stringify({
           model: 'openai/gpt-oss-120b',
           messages: [{ role: 'system', content: SYSTEM }, ...apiMsgs],
+          images: imagePayloads,
           temperature: 0.5,
           max_tokens: 1024
         })
