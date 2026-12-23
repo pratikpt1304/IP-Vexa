@@ -130,12 +130,12 @@ Set the following in your serverless host (Netlify → Site configuration → En
 
 ---
 
-## Author
+## Authors
 
-Built by **Pratik Thorat**
+Built by **Pratik Thorat** & **Samu Gangad**
 
 [Portfolio](https://pratikthorat.web.app/) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/pratikpt1304) &nbsp;·&nbsp; [GitHub](https://github.com/pratikpt1304)
 
 ## License
 
-Copyright © 2026 **Pratik Thorat**. Distributed under the [MIT License](LICENSE).
+Copyright © 2026 **Pratik Thorat & Samu Gangad**. Distributed under the [MIT License](LICENSE).
