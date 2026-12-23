@@ -1036,6 +1036,9 @@
   @media (max-width: 768px) {
     body { height: 100dvh; }
     .tb-controls { display: none !important; }
+    #workspace-container:has(#sidebar-backdrop.open) {
+      z-index: 1200 !important;
+    }
     #history-sidebar {
       position: fixed !important;
       top: 0; left: 0; bottom: 0;
