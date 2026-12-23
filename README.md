@@ -134,7 +134,7 @@ Set the following in your serverless host (Netlify → Site configuration → En
 
 Built by **Pratik Thorat**
 
-[Portfolio](https://pratik-pt1908.netlify.app) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/pratikpt1908) &nbsp;·&nbsp; [GitHub](https://github.com/pratikpt1304)
+[Portfolio](https://pratikthorat.web.app/) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/pratikpt1304) &nbsp;·&nbsp; [GitHub](https://github.com/pratikpt1304)
 
 ## License
 
