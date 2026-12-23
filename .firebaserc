@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "logicq-clanguage"
+  },
+  "targets": {
+    "logicq-clanguage": {
+      "hosting": {
+        "vexa": [
+          "vexa-ai-app"
+        ]
+      }
+    }
+  }
+}

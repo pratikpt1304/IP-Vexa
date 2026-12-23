@@ -1,7 +1,7 @@
 {
-  "name": "ip-vexa-desktop",
+  "name": "vexa-desktop",
   "version": "2.5.0",
-  "description": "IP Vexa - Open-Source Neural Desktop Assistant",
+  "description": "Vexa - Open-Source Neural Desktop Assistant",
   "main": "main.js",
   "scripts": {
     "start": "electron ."

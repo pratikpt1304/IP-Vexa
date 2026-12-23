@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data:;" />
+<title>Vexa — Private AI Workspace</title>
+<link rel="icon" type="image/png" href="./vexa-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: rgba(20, 20, 23, 0.62);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.22);
+    --text: #f4f4f5;
+    --muted: rgba(244, 244, 245, 0.56);
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; background: var(--bg); }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.015em;
+  }
+
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.06), transparent 55%),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,0.03), transparent 45%);
+  }
+
+  .page { position: relative; z-index: 2; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1040px, calc(100% - 32px));
+    height: 54px;
+    padding: 0 10px 0 16px;
+    border-radius: 999px;
+    background: rgba(16, 16, 18, 0.62);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 100;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: #fff; font-weight: 600; font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .brand img { width: 26px; height: 26px; border-radius: 7px; display: block; }
+  .nav-links { display: flex; align-items: center; gap: 22px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500;
+    transition: color 0.18s ease;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta {
+    padding: 8px 18px; border-radius: 999px;
+    background: #f4f4f5; color: #09090b;
+    font-size: 13px; font-weight: 600; text-decoration: none;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+  .nav-cta:hover { transform: scale(1.03); opacity: 0.92; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 130px 24px 80px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.82);
+    margin-bottom: 28px;
+  }
+  .eyebrow-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 10px rgba(255,255,255,0.8);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+  h1 {
+    font-size: clamp(44px, 7vw, 84px);
+    font-weight: 600;
+    line-height: 1.03;
+    letter-spacing: -0.045em;
+    max-width: 820px;
+    background: linear-gradient(180deg, #ffffff 30%, rgba(255,255,255,0.52) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 22px;
+  }
+  .hero-sub {
+    max-width: 560px;
+    font-size: clamp(15px, 1.8vw, 18px);
+    line-height: 1.6;
+    color: var(--muted);
+    font-weight: 400;
+    margin-bottom: 36px;
+  }
+  .hero-actions {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 72px;
+  }
+  .btn-primary {
+    padding: 13px 28px; border-radius: 999px;
+    background: #f4f4f5; color: #09090b;
+    font-size: 14px; font-weight: 600; text-decoration: none;
+    box-shadow: 0 10px 30px rgba(255,255,255,0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(255,255,255,0.2); }
+  .btn-ghost {
+    padding: 13px 26px; border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border-strong);
+    backdrop-filter: blur(18px);
+    color: #fff; font-size: 14px; font-weight: 500; text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+
+  /* ── 3D TILTED WORKSPACE PREVIEW ── */
+  .preview-stage {
+    width: min(960px, 100%);
+    perspective: 1400px;
+  }
+  .preview-card {
+    border-radius: 22px;
+    background: rgba(16, 16, 18, 0.72);
+    backdrop-filter: blur(32px) saturate(160%);
+    -webkit-backdrop-filter: blur(32px) saturate(160%);
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 40px 100px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.18);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease-out;
+  }
+  .mock-bar {
+    height: 40px; padding: 0 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.02);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.16); }
+  .mock-body {
+    display: grid; grid-template-columns: 200px 1fr; min-height: 290px; text-align: left;
+  }
+  .mock-side {
+    border-right: 1px solid rgba(255,255,255,0.07); padding: 14px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .mock-pill {
+    height: 30px; border-radius: 9px; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; padding: 0 10px; font-size: 11px; color: var(--muted);
+  }
+  .mock-main {
+    padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 16px;
+  }
+  .mock-msg-u {
+    align-self: flex-end; padding: 10px 16px; border-radius: 18px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14);
+    font-size: 13px; color: #fff;
+  }
+  .mock-msg-a {
+    display: flex; align-items: flex-start; gap: 12px; max-width: 82%;
+  }
+  .mock-msg-a img { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
+  .mock-bubble {
+    padding: 12px 16px; border-radius: 18px; border-top-left-radius: 6px;
+    background: rgba(30,30,34,0.65); border: 1px solid rgba(255,255,255,0.1);
+    font-size: 13px; line-height: 1.55; color: rgba(255,255,255,0.88);
+  }
+  .mini-matrix {
+    display: inline-grid; grid-template-columns: repeat(4, 3px); gap: 2px; vertical-align: middle; margin-right: 8px;
+  }
+  .mini-matrix span {
+    width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0.25;
+    animation: mp 1.2s ease-in-out infinite;
+  }
+  .mini-matrix span:nth-child(odd) { animation-delay: 0.2s; }
+  .mini-matrix span:nth-child(3n) { animation-delay: 0.45s; }
+  @keyframes mp { 0%,100%{opacity:0.18} 50%{opacity:1} }
+
+  /* ── SECTIONS ── */
+  section.wrap {
+    max-width: 1080px; margin: 0 auto; padding: 90px 24px;
+  }
+  .section-head { text-align: center; margin-bottom: 52px; }
+  .section-head h2 {
+    font-size: clamp(28px, 4vw, 44px); font-weight: 600; letter-spacing: -0.035em; margin-bottom: 12px;
+  }
+  .section-head p { color: var(--muted); font-size: 15px; max-width: 520px; margin: 0 auto; }
+
+  /* ── 3D TILT BENTO GRID ── */
+  .bento {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    perspective: 1200px;
+  }
+  .card {
+    padding: 28px;
+    border-radius: 20px;
+    background: var(--surface);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--border);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.1);
+    transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    transform-style: preserve-3d;
+  }
+  .card:hover {
+    border-color: var(--border-strong);
+    background: rgba(28, 28, 32, 0.72);
+  }
+  .card-icon {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; margin-bottom: 18px;
+  }
+  .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.02em; }
+  .card p { font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+
+  /* ── PRO METRICS BAR ── */
+  .metrics-bar {
+    max-width: 1080px; margin: 10px auto 0; padding: 0 24px;
+  }
+  .metrics-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-radius: 22px;
+    background: rgba(18, 18, 21, 0.56);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 46px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.12);
+    overflow: hidden;
+  }
+  .metric-cell {
+    padding: 30px 20px; text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .metric-cell:last-child { border-right: none; }
+  .metric-val {
+    font-size: clamp(26px, 3vw, 34px); font-weight: 600;
+    letter-spacing: -0.04em; color: #fff; margin-bottom: 6px;
+  }
+  .metric-lbl { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+  @media (max-width: 820px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .metric-cell:nth-child(2n) { border-right: none; }
+    .metric-cell:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+  }
+
+  /* ── CTA ── */
+  .cta-box {
+    text-align: center;
+    padding: 68px 28px;
+    border-radius: 28px;
+    background: rgba(18, 18, 21, 0.68);
+    backdrop-filter: blur(28px);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.16);
+  }
+  .cta-box h2 { font-size: clamp(28px, 4vw, 42px); font-weight: 600; letter-spacing: -0.035em; margin-bottom: 14px; }
+  .cta-box p { color: var(--muted); font-size: 15px; margin-bottom: 30px; }
+
+  footer {
+    text-align: center; padding: 36px 24px 48px;
+    color: rgba(255,255,255,0.38); font-size: 12.5px;
+  }
+
+  @media (max-width: 820px) {
+    .bento { grid-template-columns: 1fr; }
+    .mock-body { grid-template-columns: 1fr; }
+    .mock-side { display: none; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="noise"></div>
+
+<div class="page">
+  <nav>
+    <a href="#" class="brand">
+      <img src="./vexa-logo.png" alt="Vexa" />
+      <span>Vexa</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#stack">Stack</a>
+      <a href="./app.html">Sign In</a>
+    </div>
+    <a href="./app.html" class="nav-cta">Open Vexa</a>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow"><span class="eyebrow-dot"></span> Powered by Groq, Firebase &amp; Electron</div>
+    <h1>Intelligence, distilled.</h1>
+    <p class="hero-sub">A minimal, real-time AI workspace with multi-LLM switching, encrypted cloud sync, image generation, and desktop automation.</p>
+    <div class="hero-actions">
+      <a href="./app.html" class="btn-primary">Launch Vexa</a>
+      <a href="#features" class="btn-ghost">Explore Features</a>
+    </div>
+
+    <div class="preview-stage">
+      <div class="preview-card" id="preview-card">
+        <div class="mock-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span style="font-size:11px; color:rgba(255,255,255,0.4); margin-left:8px;">Vexa Workspace</span>
+        </div>
+        <div class="mock-body">
+          <div class="mock-side">
+            <div class="mock-pill" style="color:#fff;">+ New chat</div>
+            <div class="mock-pill">Architecture review</div>
+            <div class="mock-pill">Python script fix</div>
+            <div class="mock-pill">Physics notes</div>
+          </div>
+          <div class="mock-main">
+            <div class="mock-msg-u">Summarize this repo structure in 3 bullets.</div>
+            <div class="mock-msg-a">
+              <img src="./vexa-logo.png" alt="Vexa" />
+              <div class="mock-bubble">
+                <span class="mini-matrix"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
+                Real-time synced across devices with Firebase Auth, Cloud Firestore, and blazing-fast Groq inference.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="features">
+    <div class="section-head">
+      <h2>Built for clarity and speed.</h2>
+      <p>Every distraction stripped away. Every workflow one keystroke away.</p>
+    </div>
+
+    <div class="bento">
+      <div class="card tilt-card">
+        <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <h3>Multi-LLM Engine</h3>
+        <p>Start immediately with Groq, or switch to OpenAI, Claude, Gemini, DeepSeek, NVIDIA NIM, or OpenRouter in Settings.</p>
+      </div>
+      <div class="card tilt-card">
+        <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div>
+        <h3>Real-Time Cloud Sync</h3>
+        <p>Every conversation and learned memory fact syncs instantly across devices using Firebase Auth and Cloud Firestore.</p>
+      </div>
+      <div class="card tilt-card">
+        <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+        <h3>Image Generation</h3>
+        <p>Type <code>/image</code> to generate high-resolution artwork inline with smooth shimmer loading states.</p>
+      </div>
+      <div class="card tilt-card">
+        <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <h3>Code &amp; Artifact Canvas</h3>
+        <p>Syntax-highlighted code blocks, KaTeX math, Mermaid diagrams, and a slide-out live Canvas view.</p>
+      </div>
+      <div class="card tilt-card">
+        <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <h3>Command Palette</h3>
+        <p>Press Ctrl+K from anywhere to search commands, export chats to Markdown, or jump straight to Settings.</p>
+      </div>
+      <div class="card tilt-card">
+        <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <h3>Desktop Companion</h3>
+        <p>Run Vexa natively via Electron to scan local repositories and monitor CPU, RAM, and network health.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="metrics-bar" id="stack">
+    <div class="metrics-grid">
+      <div class="metric-cell">
+        <div class="metric-val">&lt; 1s</div>
+        <div class="metric-lbl">First token latency</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-val">8+</div>
+        <div class="metric-lbl">AI model providers</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-val">100%</div>
+        <div class="metric-lbl">Real-time cloud sync</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-val">0</div>
+        <div class="metric-lbl">Ads or trackers</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <div class="cta-box">
+      <h2>Ready to build with Vexa?</h2>
+      <p>Sign in securely with Google or Email and start syncing in seconds.</p>
+      <a href="./app.html" class="btn-primary">Launch Workspace</a>
+    </div>
+  </section>
+
+  <footer>© 2026 Vexa — Private AI Workspace</footer>
+</div>
+
+<script>
+// ── THREE.JS INTERACTIVE 3D GEOMETRY ──
+(function () {
+  const canvas = document.getElementById('bg-canvas');
+  if (!canvas || typeof THREE === 'undefined') return;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = 7.5;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // Outer precision wireframe icosahedron
+  const wireGeo = new THREE.IcosahedronGeometry(2.35, 1);
+  const wireMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.1
+  });
+  const wireMesh = new THREE.Mesh(wireGeo, wireMat);
+  group.add(wireMesh);
+
+  // Inner matte obsidian sphere core
+  const coreGeo = new THREE.IcosahedronGeometry(1.55, 2);
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: 0x111114,
+    roughness: 0.25,
+    metalness: 0.85,
+    transparent: true,
+    opacity: 0.72
+  });
+  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+  group.add(coreMesh);
+
+  // Orbital rings
+  const ringGeo = new THREE.TorusGeometry(3.35, 0.012, 16, 120);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 });
+  const ring1 = new THREE.Mesh(ringGeo, ringMat);
+  ring1.rotation.x = Math.PI * 0.42;
+  group.add(ring1);
+
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.008, 16, 120), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.09 }));
+  ring2.rotation.x = -Math.PI * 0.3;
+  ring2.rotation.y = Math.PI * 0.22;
+  group.add(ring2);
+
+  // Subtle floating particles
+  const count = 180;
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 18;
+    pos[i * 3 + 1] = (Math.random() - 0.5) * 14;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * 12;
+  }
+  const ptsGeo = new THREE.BufferGeometry();
+  ptsGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(ptsGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.032, transparent: true, opacity: 0.45 }));
+  scene.add(pts);
+
+  // Lighting
+  const light1 = new THREE.PointLight(0xffffff, 2.2, 20);
+  light1.position.set(4, 5, 6);
+  scene.add(light1);
+  const light2 = new THREE.AmbientLight(0xffffff, 0.35);
+  scene.add(light2);
+
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const scrollY = window.scrollY || 0;
+    wireMesh.rotation.y += 0.0022;
+    wireMesh.rotation.x += 0.001;
+    coreMesh.rotation.y -= 0.0018;
+    ring1.rotation.z += 0.0016;
+    ring2.rotation.z -= 0.001;
+    pts.rotation.y += 0.0004;
+
+    group.rotation.y += (mouseX * 0.35 - group.rotation.y) * 0.04;
+    group.rotation.x += (mouseY * 0.22 - group.rotation.x) * 0.04;
+    group.position.y = -scrollY * 0.0018;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ── 3D MOUSE TILT ON PREVIEW & BENTO CARDS ──
+function attachTilt(el, strength) {
+  el.addEventListener('mousemove', (e) => {
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `rotateX(${(-y * strength).toFixed(2)}deg) rotateY(${(x * strength).toFixed(2)}deg)`;
+  });
+  el.addEventListener('mouseleave', () => {
+    el.style.transform = 'rotateX(0deg) rotateY(0deg)';
+  });
+}
+const preview = document.getElementById('preview-card');
+if (preview) attachTilt(preview, 6);
+document.querySelectorAll('.tilt-card').forEach(c => attachTilt(c, 5));
+</script>
+</body>
+</html>

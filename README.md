@@ -1,6 +1,8 @@
 <div align="center">
 
-# ✦ IP VEXA ✦
+<img src="extracted_app/vexa-logo.png" alt="Vexa Logo" width="140" />
+
+# ✦ VEXA ✦
 ### *The Ultimate Open-Source Neural Desktop Workspace & AI Companion*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-7c5cfc.svg?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
@@ -19,7 +21,7 @@
  |___|_|      |_|    |__|____/\  \/  \/_/    \_\|___|
 ```
 
-**IP Vexa** is a privacy-first, ultra-fast, open-source desktop neural assistant built to integrate multi-provider AI models, AI image generation, project folder intelligence, OS shell control, and long-term self-learning memory into a sleek glassmorphic desktop environment.
+**Vexa** is a privacy-first, ultra-fast, open-source desktop neural assistant built to integrate multi-provider AI models, AI image generation, project folder intelligence, OS shell control, and long-term self-learning memory into a sleek glassmorphic desktop environment.
 
 [Features](#-key-features) • [Slash Commands](#-slash-commands) • [AI Image Generator](#-ai-image-generator) • [Requirements](#-requirements--installation) • [Quick Start](#-quick-start-guide) • [Author & Connect](#-author--connect) • [License](#-license)
 
@@ -31,7 +33,7 @@
 
 - 🚀 **Universal Multi-LLM Engine**: Switch instantly between **NVIDIA NIM (Llama 3.1)**, **Anthropic Claude 3.5/4**, **OpenAI GPT-4o**, **DeepSeek R1**, **Google Gemini**, **Groq**, **OpenRouter**, and **Custom Endpoints**.
 - 🎨 **Built-In AI Image Generator (`/image`)**: Generate high-resolution AI artwork and visuals directly inside chat using Stable Diffusion models.
-- 📂 **Directory & Codebase Intelligence (`/scan`)**: Index software repositories with 1-click and automatically output a structured `IP_VEXA_SUMMARY.md` project report.
+- 📂 **Directory & Codebase Intelligence (`/scan`)**: Index software repositories with 1-click and automatically output a structured `VEXA_SUMMARY.md` project report.
 - 🎨 **Code & Artifact Side Canvas**: Dedicated slide-out panel for live code rendering, markdown documents, and math.
 - 🧠 **Self-Learning Long-Term Memory (`🧠 Memory`)**: Automatically extracts and retains user preferences, tech stack details, and project context across app restarts.
 - 🖥️ **Native System Shell Execution (`/cmd`, `/cpu`, `/ram`, `/ip`)**: Monitor system health (CPU/RAM/IP) and safely execute terminal commands inside chat.
@@ -47,7 +49,7 @@
 | Command | Action | Description |
 | :--- | :--- | :--- |
 | `/image <prompt>` | **AI Image Generation** | Generates AI artwork/images from text descriptions |
-| `/scan` | **Directory Indexing** | Scans local code folder and creates `IP_VEXA_SUMMARY.md` report |
+| `/scan` | **Directory Indexing** | Scans local code folder and creates `VEXA_SUMMARY.md` report |
 | `/memory` | **Memory Store** | View all self-learned facts and user preferences stored |
 | `/clear` | **Wipe Chat Screen** | Clears visible chat output while keeping learned memory intact |
 | `/export` | **Export Thread** | Exports full conversation log to a formatted `.md` file |
@@ -81,17 +83,17 @@ See [REQUIREMENTS.md](REQUIREMENTS.md) for full system requirements and 1-click 
 
 ```bash
 # Navigate to application folder
-cd IP_VEXA_PORTABLE_FOR_FRIEND/extracted_app
+cd IP-Vexa/extracted_app
 
 # Install dependencies (if needed)
 npm install
 
-# Launch IP Vexa
+# Launch Vexa
 npm start
 ```
 
 #### On Windows Portable Executable:
-- Simply double-click **`IP VEXA.exe`** or **`run_app.bat`** in the root directory.
+- Simply double-click **`run_app.bat`** or **`RUN_DESKTOP.vbs`** in the root directory.
 
 ---
 

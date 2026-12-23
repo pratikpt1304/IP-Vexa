@@ -1,6 +1,7 @@
 {
   "hosting": {
-    "public": "web_app",
+    "target": "vexa",
+    "public": "web_dist",
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -8,9 +9,16 @@
     ],
     "rewrites": [
       {
+        "source": "/app",
+        "destination": "/app.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
     ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }

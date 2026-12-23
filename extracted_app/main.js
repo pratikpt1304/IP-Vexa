@@ -15,6 +15,7 @@ function createWindow() {
     show: true,
     center: true,
     backgroundColor: '#0a0c14',
+    icon: path.join(__dirname, 'vexa-logo.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

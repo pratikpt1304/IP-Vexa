@@ -1,9 +1,9 @@
 @echo off
-title IP Vexa - Installing Requirements & Dependencies...
+title Vexa - Installing Requirements & Dependencies...
 color 0A
 echo.
 echo =======================================================
-echo     ✦ IP VEXA ✦ - Installing Requirements & Dependencies
+echo     ✦ VEXA ✦ - Installing Requirements & Dependencies
 echo =======================================================
 echo.
 
@@ -25,7 +25,7 @@ call npm install --force
 echo.
 echo =======================================================
 echo     SUCCESS: All Requirements Installed!
-echo     Launching IP Vexa Desktop Application...
+echo     Launching Vexa Desktop Application...
 echo =======================================================
 echo.
 

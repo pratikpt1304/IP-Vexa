@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://api.deepseek.com https://api.groq.com https://openrouter.ai http://localhost:11434 http://127.0.0.1:11434 https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src 'self' data: https://image.pollinations.ai https://*.pollinations.ai;">
-<title>IP Vexa</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://api.deepseek.com https://api.groq.com https://openrouter.ai https://vexa-chat-mmn1.netlify.app https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com http://localhost:11434 http://127.0.0.1:11434 http://localhost:* http://127.0.0.1:* https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data: https://image.pollinations.ai https://*.pollinations.ai https://lh3.googleusercontent.com;">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<title>Vexa</title>
+<link rel="icon" type="image/png" href="./vexa-logo.png">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
@@ -14,40 +18,99 @@
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
 <style>
   :root {
-    --bg: #0a0c14;
-    --surface: #111420;
-    --surface2: #181d2e;
-    --border: #1e2540;
-    --accent: #4f8eff;
-    --accent2: #7c5cfc;
-    --accent3: #3dd6f5;
-    --glow: rgba(79,142,255,0.18);
-    --ring: rgba(79,142,255,0.45);
-    --text: #e8eaf2;
-    --muted: #6b7494;
+    --bg: #212121;
+    --glass: rgba(23, 23, 23, 0.88);
+    --glass-strong: rgba(33, 33, 33, 0.96);
+    --glass-hover: rgba(255, 255, 255, 0.09);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-border-strong: rgba(255, 255, 255, 0.18);
+    --specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --surface: #171717;
+    --surface2: #2f2f2f;
+    --border: rgba(255, 255, 255, 0.08);
+    --accent: #ececec;
+    --accent2: #8e8e93;
+    --accent3: #ffffff;
+    --glow: rgba(255, 255, 255, 0.08);
+    --ring: rgba(255, 255, 255, 0.2);
+    --text: #ececec;
+    --muted: #b4b4b4;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'DM Sans', system-ui, sans-serif;
   }
   *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
 
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'DM Sans', sans-serif;
+    font-family: var(--font-ui);
     height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     user-select: none;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+  }
+
+  /* Subtle silver-white glass sheen so frosted black blur stands out */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.22;
+    transition: opacity 0.3s ease;
+  }
+  body[data-theme="graphite"]::before, body[data-theme="graphite"]::after {
+    opacity: 0.22;
+  }
+  body[data-theme="ocean"]::before, body[data-theme="ocean"]::after,
+  body[data-theme="aurora"]::before, body[data-theme="aurora"]::after,
+  body[data-theme="emerald"]::before, body[data-theme="emerald"]::after {
+    opacity: 0.38;
+  }
+  body::before {
+    width: 62vw; height: 62vw; max-width: 780px; max-height: 780px;
+    top: -22%; left: -12%;
+    background: radial-gradient(circle, rgba(255,255,255,0.09) 0%, rgba(161,161,170,0.04) 45%, transparent 72%);
+    animation: ambientFloatA 18s ease-in-out infinite alternate;
+  }
+  body::after {
+    width: 58vw; height: 58vw; max-width: 720px; max-height: 720px;
+    bottom: -24%; right: -12%;
+    background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, rgba(82,82,91,0.05) 48%, transparent 74%);
+    animation: ambientFloatB 22s ease-in-out infinite alternate;
+  }
+  @keyframes ambientFloatA {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(6%, 8%) scale(1.08); }
+  }
+  @keyframes ambientFloatB {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-7%, -6%) scale(1.1); }
+  }
+
+  /* Keep app chrome above ambient glow */
+  #titlebar, .action-bar, #workspace-container, footer {
+    position: relative;
+    z-index: 1;
   }
 
   /* ── DEEPSEEK THINKING ── */
   .thinking-block {
-    background:rgba(255,255,255,0.03); border-left:2px solid var(--accent);
-    padding:10px 15px; margin:10px 0; border-radius:4px;
-    font-size:12px; color:var(--muted); font-family:monospace;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-left: 2px solid var(--accent);
+    padding: 10px 15px; margin: 10px 0; border-radius: 12px;
+    font-size: 12px; color: var(--muted); font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    backdrop-filter: blur(12px);
   }
   .thinking-summary {
     cursor:pointer; display:flex; align-items:center; gap:8px;
-    font-weight:500; color:var(--accent); margin-bottom:8px;
+    font-weight:600; color:var(--accent3); margin-bottom:8px;
   }
   .thinking-content { display:none; }
   .thinking-block.open .thinking-content { display:block; }
@@ -55,51 +118,54 @@
   .msg-actions { display:flex; gap:8px; margin-top:10px; opacity:0; transition:opacity .2s; }
   .bubble:hover .msg-actions { opacity:1; }
   .action-icon { font-size:14px; cursor:pointer; color:var(--muted); transition:color .2s; }
-  .action-icon:hover { color:var(--accent); }
-  .mermaid { background:white; padding:10px; border-radius:8px; margin-top:10px; width:fit-content; }
+  .action-icon:hover { color:var(--accent3); }
+  .mermaid { background:rgba(255,255,255,0.92); padding:10px; border-radius:14px; margin-top:10px; width:fit-content; }
 
-  /* ── TITLE BAR ── */
+  /* ── TITLE BAR (macOS Frosted Glass) ── */
   #titlebar {
-    height: 38px;
-    background: var(--surface);
+    height: 40px;
+    background: rgba(20, 20, 20, 0.58);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
     display: flex;
     align-items: center;
-    padding: 0 14px;
+    padding: 0 16px;
     -webkit-app-region: drag;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
     flex-shrink: 0;
     gap: 10px;
   }
   .tb-logo {
-    width: 20px; height: 20px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    background: linear-gradient(145deg, rgba(10,132,255,0.95), rgba(94,92,230,0.95));
     display: flex; align-items: center; justify-content: center;
-    font-size: 10px;
-    box-shadow: 0 0 8px var(--ring);
+    font-size: 11px; color: #fff;
+    box-shadow: 0 2px 10px rgba(10,132,255,0.45), inset 0 1px 0 rgba(255,255,255,0.4);
   }
   .tb-title {
-    font-family: 'Syne', sans-serif;
+    font-family: var(--font-ui);
     font-size: 13px;
-    font-weight: 700;
-    background: linear-gradient(90deg, var(--accent), var(--accent3));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: rgba(255,255,255,0.92);
   }
   .tb-spacer { flex: 1; }
   .tb-controls {
-    display: flex; gap: 6px;
+    display: flex; gap: 8px;
     -webkit-app-region: no-drag;
   }
   .tb-btn {
-    width: 13px; height: 13px;
+    width: 12px; height: 12px;
     border-radius: 50%;
-    border: none; cursor: pointer;
-    transition: opacity 0.2s;
+    border: 1px solid rgba(0,0,0,0.2); cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+    transition: transform 0.15s ease, filter 0.2s ease;
   }
-  .tb-btn:hover { opacity: 0.8; }
+  .tb-btn:hover { transform: scale(1.1); filter: brightness(1.1); }
   .tb-btn.close   { background: #ff5f57; }
-  .tb-btn.min     { background: #ffbd2e; }
+  .tb-btn.min     { background: #febc2e; }
   .tb-btn.max     { background: #28c840; }
 
   /* ── HEADER ── */
@@ -158,11 +224,11 @@
     display: flex; align-items: center; gap: 8px;
   }
 
-  /* ── MESSAGES ── */
+  /* ── MESSAGES (Centered Pro Reading Column like ChatGPT/Claude) ── */
   #chat {
-    flex: 1; min-height: 0; overflow-y: auto; padding: 22px 18px;
-    display: flex; flex-direction: column; gap: 14px;
-    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+    flex: 1; min-height: 0; overflow-y: auto; padding: 26px max(20px, calc((100% - 820px) / 2));
+    display: flex; flex-direction: column; gap: 18px;
+    scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.14) transparent;
   }
   #chat::-webkit-scrollbar { width: 4px; }
   #chat::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
@@ -178,63 +244,257 @@
     font-size: 14px; flex-shrink: 0; margin-top: 2px;
   }
   .avatar.ai {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    box-shadow: 0 0 10px var(--glow);
+    background: transparent;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   }
   .avatar.user {
     background: var(--surface2);
     border: 1px solid var(--border); color: var(--muted);
   }
   .bubble {
-    padding: 11px 16px; border-radius: 18px;
-    font-size: 14px; line-height: 1.65;
+    padding: 12px 17px; border-radius: 20px;
+    font-size: 14px; line-height: 1.62;
     white-space: pre-wrap; word-break: break-word;
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
   }
   .bubble.ai {
-    background: #131826;
-    border: 1px solid var(--border);
-    border-top-left-radius: 4px;
+    background: rgba(30, 30, 32, 0.54);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    border-top-left-radius: 6px;
     max-width: 90%;
   }
   .bubble.ai pre {
-    background:rgba(0,0,0,0.3); border:1px solid var(--border);
-    border-radius:8px; padding:12px; margin:10px 0;
-    overflow-x:auto; position:relative;
+    background: rgba(8, 10, 16, 0.62); border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px; padding: 12px; margin: 10px 0;
+    overflow-x: auto; position: relative;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
   }
-  .bubble.ai code { font-family:'Fira Code','Courier New',monospace; font-size:12px; }
+  .bubble.ai code { font-family: ui-monospace, 'SF Mono', 'Fira Code', Menlo, monospace; font-size: 12px; }
   .bubble.ai p { margin:8px 0; }
   .bubble.ai ul, .bubble.ai ol { padding-left:20px; margin:8px 0; }
+  .bubble.ai img { max-width:100%; height:auto; border-radius:14px; display:block; margin-top:8px; border:1px solid rgba(255,255,255,0.12); }
   
   .code-header {
     display:flex; justify-content:space-between; align-items:center;
-    background:rgba(255,255,255,0.05); padding:4px 10px;
-    border-top-left-radius:8px; border-top-right-radius:8px;
-    margin:-12px -12px 8px -12px; border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,0.06); padding:5px 12px;
+    border-top-left-radius:13px; border-top-right-radius:13px;
+    margin:-12px -12px 8px -12px; border-bottom:1px solid rgba(255,255,255,0.08);
   }
-  .code-lang { font-size:10px; color:var(--muted); text-transform:uppercase; font-weight:700; }
+  .code-lang { font-size:10px; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:0.06em; }
   .copy-btn {
-    background:rgba(79,142,255,0.12); border:1px solid var(--accent);
-    color:var(--accent); font-size:11px; font-weight:700; padding:3px 10px;
-    border-radius:6px; cursor:pointer; transition:all .2s;
+    background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18);
+    color:rgba(255,255,255,0.92); font-size:11px; font-weight:600; padding:3px 10px;
+    border-radius:999px; cursor:pointer; transition:all .2s cubic-bezier(.2,.8,.2,1);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
   }
-  .copy-btn:hover { background:var(--accent); color:white; transform:scale(1.04); }
-  .copy-btn.copied { background:#28a745; color:white; border-color:#28a745; }
+  .copy-btn:hover { background:rgba(10,132,255,0.45); border-color:rgba(100,210,255,0.5); transform:scale(1.03); }
+  .copy-btn.copied { background:#30d158; color:#fff; border-color:#30d158; }
   .bubble.user {
-    background: #1a2245;
-    border: 1px solid rgba(79,142,255,0.2);
-    border-top-right-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    border-radius: 22px;
+    color: #f4f4f5;
   }
 
-  /* ── TYPING ── */
-  .typing-dots { display:flex; gap:4px; align-items:center; padding:4px 0; }
-  .typing-dots span {
-    width:7px; height:7px; border-radius:50%;
-    background: var(--accent);
-    animation: bounce 1.2s ease-in-out infinite;
+  /* ── PREMIUM SCROLLBARS (macOS overlay style) ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
   }
-  .typing-dots span:nth-child(2){animation-delay:.2s}
-  .typing-dots span:nth-child(3){animation-delay:.4s}
-  @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+  #quick-chips-bar::-webkit-scrollbar { display: none; }
+  #quick-chips-bar { scrollbar-width: none; }
+
+  /* ── PREMIUM THINKING / LOADING (Faros Dual Arc + Wave) ── */
+  /* ── 03 MATRIX SCAN (Monochrome 4x4 pulsing dot grid) ── */
+  .vexa-matrix {
+    display: grid;
+    grid-template-columns: repeat(4, 4px);
+    grid-template-rows: repeat(4, 4px);
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .vexa-matrix span {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    opacity: 0.14;
+    animation: matrixPulse 1.2s ease-in-out infinite;
+  }
+  .vexa-matrix span:nth-child(4n+1) { animation-delay: 0s; }
+  .vexa-matrix span:nth-child(4n+2) { animation-delay: 0.12s; }
+  .vexa-matrix span:nth-child(4n+3) { animation-delay: 0.24s; }
+  .vexa-matrix span:nth-child(4n+4) { animation-delay: 0.36s; }
+  .vexa-matrix span:nth-child(n+5)  { animation-delay: 0.18s; }
+  .vexa-matrix span:nth-child(n+9)  { animation-delay: 0.34s; }
+  .vexa-matrix span:nth-child(n+13) { animation-delay: 0.50s; }
+  @keyframes matrixPulse {
+    0%, 100% { opacity: 0.14; transform: scale(0.8); }
+    45% { opacity: 1; transform: scale(1.18); }
+  }
+
+  .vexa-loader {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 4px 2px;
+  }
+  .vexa-dual-arc {
+    position: relative; width: 20px; height: 20px; flex-shrink: 0;
+  }
+  .vexa-dual-arc::before, .vexa-dual-arc::after {
+    content: ''; position: absolute; inset: 0;
+    border-radius: 50%; border: 2px solid transparent;
+  }
+  .vexa-dual-arc::before {
+    border-top-color: var(--accent3);
+    border-right-color: rgba(100, 210, 255, 0.3);
+    animation: vexaSpin 0.9s linear infinite;
+  }
+  .vexa-dual-arc::after {
+    inset: 4px;
+    border-bottom-color: var(--accent2);
+    border-left-color: rgba(94, 92, 230, 0.35);
+    animation: vexaSpinReverse 1.2s linear infinite;
+  }
+  @keyframes vexaSpin { to { transform: rotate(360deg); } }
+  @keyframes vexaSpinReverse { to { transform: rotate(-360deg); } }
+
+  .vexa-wave {
+    display: inline-flex; align-items: center; gap: 3px; height: 16px;
+  }
+  .vexa-wave span {
+    width: 2.5px; height: 6px; border-radius: 999px;
+    background: linear-gradient(180deg, var(--accent3), var(--accent));
+    animation: vexaWave 1.1s ease-in-out infinite;
+  }
+  .vexa-wave span:nth-child(2) { animation-delay: 0.12s; }
+  .vexa-wave span:nth-child(3) { animation-delay: 0.24s; }
+  .vexa-wave span:nth-child(4) { animation-delay: 0.36s; }
+  .vexa-wave span:nth-child(5) { animation-delay: 0.48s; }
+  @keyframes vexaWave {
+    0%, 100% { height: 5px; opacity: 0.45; }
+    50% { height: 15px; opacity: 1; }
+  }
+
+  .vexa-thinking-label {
+    font-size: 12.5px; font-weight: 500;
+    background: linear-gradient(90deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0.45) 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: vexaShimmer 1.8s linear infinite;
+  }
+  @keyframes vexaShimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -120% 0; }
+  }
+
+  /* ── GLASS TOAST NOTIFICATIONS ── */
+  #vexa-toast-container {
+    position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; gap: 8px;
+    z-index: 20000; pointer-events: none;
+  }
+  .vexa-toast {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 18px; border-radius: 999px;
+    background: rgba(28, 30, 44, 0.78);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), var(--specular);
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 12.5px; font-weight: 500;
+    animation: toastIn 0.26s cubic-bezier(.2,.8,.2,1);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .vexa-toast.success { border-color: rgba(48, 209, 88, 0.45); }
+  .vexa-toast.success::before {
+    content: '✓';
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: rgba(48, 209, 88, 0.22); border: 1.5px solid #30d158;
+    color: #30d158; font-size: 11px; font-weight: 800;
+    animation: touchIdPop 0.35s cubic-bezier(.2,1.2,.4,1);
+  }
+  .vexa-toast.error { border-color: rgba(255, 69, 58, 0.48); }
+  @keyframes touchIdPop {
+    0% { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── 35 GO LIVE PULSE DOT (Latency badge) ── */
+  .go-live-dot {
+    position: relative; width: 7px; height: 7px; border-radius: 50%;
+    background: #30d158; flex-shrink: 0;
+  }
+  .go-live-dot::after {
+    content: ''; position: absolute; inset: -3px; border-radius: 50%;
+    border: 1.5px solid rgba(48, 209, 88, 0.7);
+    animation: goLiveRipple 1.8s ease-out infinite;
+  }
+  @keyframes goLiveRipple {
+    0% { transform: scale(0.8); opacity: 0.9; }
+    100% { transform: scale(2.1); opacity: 0; }
+  }
+
+  /* ── 36 COMET RING (Send button when busy) ── */
+  #send-btn.busy {
+    position: relative;
+  }
+  #send-btn.busy::after {
+    content: ''; position: absolute; inset: -3px; border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--accent3);
+    animation: vexaSpin 0.8s linear infinite;
+  }
+
+  /* ── WELCOME ORB FLOAT ── */
+  @keyframes orbFloat {
+    0%, 100% { transform: translateY(0); box-shadow: 0 18px 46px rgba(10,132,255,0.38), inset 0 1px 0 rgba(255,255,255,0.52); }
+    50% { transform: translateY(-6px); box-shadow: 0 26px 56px rgba(94,92,230,0.48), inset 0 1px 0 rgba(255,255,255,0.6); }
+  }
+
+  /* ── SIDEBAR THREAD CARDS ── */
+  .thread-card {
+    padding: 9px 11px; border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    transition: all 0.2s cubic-bezier(.2,.8,.2,1);
+    backdrop-filter: blur(12px);
+  }
+  .thread-card:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.18);
+    transform: translateX(2px);
+  }
+  .thread-card.active {
+    background: rgba(10,132,255,0.18);
+    border-color: rgba(100,210,255,0.4);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .thread-del-btn {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 11px; width: 20px; height: 20px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s ease;
+  }
+  .thread-del-btn:hover { background: rgba(255,69,58,0.22); color: #ff6961; }
 
   /* ── WELCOME ── */
   .welcome {
@@ -245,188 +505,294 @@
     display: flex !important; flex-direction: column; align-items: center; justify-content: center;
   }
   .welcome-orb {
-    width: 80px; height: 80px; border-radius:50%;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    display:flex; align-items:center; justify-content:center;
-    font-size:36px; margin:0 auto 20px;
-    box-shadow: 0 0 30px var(--glow);
+    width: 84px; height: 84px; border-radius: 26px;
+    background: linear-gradient(145deg, rgba(10,132,255,0.92), rgba(94,92,230,0.88), rgba(100,210,255,0.75));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin: 0 auto 22px; color: #fff;
+    border: 1px solid rgba(255,255,255,0.34);
+    box-shadow: 0 18px 46px rgba(10,132,255,0.38), inset 0 1px 0 rgba(255,255,255,0.52), inset 0 -10px 24px rgba(0,0,0,0.18);
+    backdrop-filter: blur(20px);
+    animation: orbFloat 5s ease-in-out infinite;
   }
   .welcome-title {
-    font-family:'Syne',sans-serif; font-weight:800; font-size:32px;
-    background: linear-gradient(to right, #fff, var(--accent));
-    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-    background-clip:text; margin-bottom:12px;
-    letter-spacing: -1px;
+    font-family: var(--font-ui); font-weight: 700; font-size: 36px;
+    background: linear-gradient(180deg, #ffffff 15%, rgba(255,255,255,0.72) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 10px;
+    letter-spacing: -0.035em;
   }
-  .welcome-sub { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:28px; opacity: 0.7; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .welcome-sub { color: var(--muted); font-size: 14px; line-height: 1.55; margin-bottom: 28px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .chip {
-    font-size:12px; color:var(--accent);
-    border:1px solid rgba(79,142,255,0.3);
-    background:rgba(79,142,255,0.07);
-    padding:6px 14px; border-radius:20px;
-    cursor:pointer; transition:all .2s;
-    -webkit-user-select:none;
-    user-select:none;
+    font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,0.9);
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22), var(--specular);
+    padding: 9px 16px; border-radius: 999px;
+    cursor: pointer; transition: all .22s cubic-bezier(.2,.8,.2,1);
+    -webkit-user-select: none;
+    user-select: none;
   }
-  .chip:hover { background:rgba(79,142,255,0.15); border-color:var(--accent); transform:translateY(-1px); }
+  .chip:hover {
+    background: rgba(255,255,255,0.14);
+    border-color: rgba(255,255,255,0.3);
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 10px 26px rgba(10,132,255,0.2), var(--specular);
+  }
+  .chip:active { transform: scale(0.96); }
 
-  /* ── API KEY SETUP MODAL OVERLAY ── */
+  /* ── API KEY SETUP MODAL OVERLAY (Liquid Glass Sheet) ── */
   #api-setup-overlay {
     display: none;
     position: fixed;
     top: 0; left: 0; width: 100vw; height: 100vh;
-    background: rgba(5, 7, 12, 0.88);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(4, 6, 12, 0.56);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
     z-index: 10000;
     align-items: center; justify-content: center;
     padding: 20px;
   }
   #api-setup {
     width: 100%; max-width: 440px; padding: 30px 26px;
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 20px; text-align: center;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    background: rgba(28, 30, 44, 0.68);
+    backdrop-filter: blur(40px) saturate(190%);
+    -webkit-backdrop-filter: blur(40px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 28px; text-align: center;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), var(--specular);
     position: relative;
-    animation: slide-in 0.25s ease;
+    animation: slide-in 0.25s cubic-bezier(.2,.8,.2,1);
   }
   .close-modal-btn {
-    position: absolute; top: 16px; right: 18px;
-    background: none; border: none; color: var(--muted);
-    font-size: 18px; cursor: pointer; transition: color 0.2s;
+    position: absolute; top: 16px; right: 16px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    color: var(--muted); font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--specular);
+    transition: all 0.2s ease;
   }
-  .close-modal-btn:hover { color: var(--text); }
+  .close-modal-btn:hover { background: rgba(255,255,255,0.18); color: #fff; transform: scale(1.06); }
   #api-setup h2 {
-    font-family:'Syne',sans-serif; font-weight:800; font-size:18px;
-    color:var(--text); margin-bottom:8px;
+    font-family: var(--font-ui); font-weight: 700; font-size: 19px;
+    letter-spacing: -0.025em;
+    color: #fff; margin-bottom: 8px;
   }
-  #api-setup p { color:var(--muted); font-size:13px; margin-bottom:18px; line-height:1.6; }
+  #api-setup p { color: var(--muted); font-size: 13px; margin-bottom: 18px; line-height: 1.55; }
   #api-key-input {
-    width:100%; background:var(--surface2);
-    border:1px solid var(--border); border-radius:10px;
-    color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px;
-    padding:10px 14px; outline:none; margin-bottom:12px;
-    transition:border-color .2s;
+    width: 100%; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 14px;
+    color: #fff; font-family: var(--font-ui); font-size: 13px;
+    padding: 11px 14px; outline: none; margin-bottom: 12px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
+    transition: border-color .2s, background .2s, box-shadow .2s;
   }
-  #api-key-input:focus { border-color:var(--accent); }
-  #api-key-input::placeholder { color:var(--muted); }
+  #api-key-input:focus {
+    border-color: rgba(10,132,255,0.75);
+    background: rgba(255,255,255,0.09);
+    box-shadow: 0 0 0 3px rgba(10,132,255,0.22);
+  }
+  #api-key-input::placeholder { color: var(--muted); }
   #save-key-btn {
-    width:100%; padding:10px;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    border:none; border-radius:10px; color:#fff;
-    font-family:'Syne',sans-serif; font-weight:700; font-size:14px;
-    cursor:pointer; transition:opacity .2s;
+    width: 100%; padding: 11px 16px;
+    background: linear-gradient(145deg, #ffffff, #d4d4d8);
+    border: 1px solid rgba(255,255,255,0.45); border-radius: 999px; color: #09090b;
+    font-family: var(--font-ui); font-weight: 700; font-size: 14px;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255,255,255,0.14), inset 0 1px 0 rgba(255,255,255,0.85);
+    transition: all .2s cubic-bezier(.2,.8,.2,1);
   }
-  #save-key-btn:hover { opacity:0.85; }
-  .api-hint { font-size:11px; color:var(--muted); margin-top:10px; }
-  .api-hint a { color:var(--accent); text-decoration:none; }
+  #save-key-btn:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 12px 30px rgba(255,255,255,0.22), inset 0 1px 0 rgba(255,255,255,0.9); }
+  #save-key-btn:active { transform: scale(0.97); }
+  .api-hint { font-size:11px; color:var(--muted); margin-top:12px; }
+  .api-hint a { color:var(--accent3); text-decoration:none; }
 
-  /* ── ACTION BAR ── */
+  /* ── ACTION BAR (Liquid Glass Toolbar) ── */
   .action-bar {
-    display:flex; gap:12px; padding:12px 24px;
-    background:rgba(255,255,255,0.03);
-    border-bottom:1px solid rgba(255,255,255,0.08);
-    align-items:center; backdrop-filter: blur(10px);
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px;
+    background: rgba(20, 20, 20, 0.48);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    align-items: center;
   }
   .action-btn {
-    background:rgba(255,255,255,0.05); border:1px solid var(--border);
-    color:var(--text); font-size:11px; padding:7px 14px;
-    border-radius:20px; cursor:pointer; display:flex; align-items:center; gap:8px;
-    transition:all .3s; font-weight: 600;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 11px; padding: 5px 10px;
+    border-radius: 999px; cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+    transition: all .22s cubic-bezier(.2,.8,.2,1);
+    font-weight: 500; white-space: nowrap;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), var(--specular);
   }
-  .action-btn:hover { border-color:var(--accent); background:rgba(79,142,255,0.1); }
-  .action-btn i { font-size:14px; }
+  .action-btn:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26), var(--specular);
+  }
+  .action-btn:active { transform: scale(0.95); }
+  .action-btn i { font-size: 14px; }
   
-  /* Toggle Switch */
+  /* Quick Action Glass Chips */
+  .chip-btn {
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.22);
+    transition: all .2s cubic-bezier(.2,.8,.2,1);
+  }
+  .chip-btn:hover {
+    transform: translateY(-1px) scale(1.02);
+    filter: brightness(1.16);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.32);
+  }
+  .chip-btn:active { transform: scale(0.95); }
+
+  /* Apple-style Toggle Switch */
   .toggle-container { display:flex; align-items:center; gap:8px; margin-left:auto; }
   .switch {
-    position:relative; display:inline-block; width:34px; height:20px;
+    position:relative; display:inline-block; width:38px; height:22px;
   }
   .switch input { opacity:0; width:0; height:0; }
   .slider {
     position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0;
-    background-color:var(--surface2); transition:.4s; border-radius:34px;
-    border:1px solid var(--border);
+    background-color:rgba(255,255,255,0.12); transition:.3s cubic-bezier(.2,.8,.2,1); border-radius:999px;
+    border:1px solid rgba(255,255,255,0.16);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
   }
   .slider:before {
-    position:absolute; content:""; height:14px; width:14px; left:2px; bottom:2px;
-    background-color:var(--muted); transition:.4s; border-radius:50%;
+    position:absolute; content:""; height:16px; width:16px; left:2px; bottom:2px;
+    background-color:#fff; transition:.3s cubic-bezier(.2,.8,.2,1); border-radius:50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
   }
-  input:checked + .slider { background-color:rgba(79,142,255,0.2); border-color:var(--accent); }
-  input:checked + .slider:before { transform:translateX(14px); background-color:var(--accent); }
+  input:checked + .slider { background-color: rgba(255,255,255,0.88); border-color: rgba(255,255,255,0.95); }
+  input:checked + .slider:before { transform:translateX(16px); background-color:#111111; }
 
-  /* ── SLASH COMMANDS UI ── */
+  /* ── SLASH COMMANDS UI (Frosted Popover) ── */
   #command-suggestions {
     position:absolute; bottom:100%; left:20px; right:20px;
-    background:var(--surface); border:1px solid var(--border);
-    border-radius:12px; margin-bottom:10px; display:none;
-    box-shadow:0 10px 30px rgba(0,0,0,0.5); z-index:100;
+    background:rgba(28,30,44,0.72);
+    backdrop-filter:blur(32px) saturate(180%);
+    -webkit-backdrop-filter:blur(32px) saturate(180%);
+    border:1px solid rgba(255,255,255,0.16);
+    border-radius:18px; margin-bottom:10px; display:none;
+    box-shadow:0 20px 50px rgba(0,0,0,0.55), var(--specular); z-index:100;
     overflow:hidden;
   }
   .suggestion-item {
     padding:10px 15px; display:flex; align-items:center; gap:12px;
-    cursor:pointer; transition:all .2s; border-bottom:1px solid rgba(255,255,255,0.03);
+    cursor:pointer; transition:all .2s; border-bottom:1px solid rgba(255,255,255,0.05);
   }
-  .suggestion-item:hover, .suggestion-item.active { background:rgba(79,142,255,0.1); }
-  .suggestion-cmd { color:var(--accent); font-weight:700; font-family:monospace; font-size:13px; }
-  .suggestion-desc { color:var(--muted); font-size:11px; }
+  .suggestion-item:hover, .suggestion-item.active { background:rgba(10,132,255,0.22); }
+  .suggestion-cmd { color:var(--accent3); font-weight:600; font-family:ui-monospace,'SF Mono',Menlo,monospace; font-size:13px; }
+  .suggestion-desc { color:var(--muted); font-size:11.5px; }
 
-  /* ── VOICE PULSE ── */
+  /* ── VOICE PULSE (Glass Circle) ── */
   .pulse-btn {
-    width:32px; height:32px; border-radius:50%; border:1px solid var(--border);
-    background:rgba(255,255,255,0.05); color:var(--muted); font-size:15px;
-    cursor:pointer; transition:all .3s; display:flex; align-items:center; justify-content:center;
+    width:34px; height:34px; border-radius:50%;
+    border:1px solid rgba(255,255,255,0.16);
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(16px);
+    box-shadow: var(--specular);
+    color:rgba(255,255,255,0.88); font-size:15px;
+    cursor:pointer; transition:all .22s cubic-bezier(.2,.8,.2,1);
+    display:flex; align-items:center; justify-content:center;
   }
+  .pulse-btn:hover { background:rgba(255,255,255,0.16); border-color:rgba(255,255,255,0.28); transform:scale(1.05); }
+  .pulse-btn:active { transform:scale(0.94); }
   .pulse-btn.listening {
-    color:var(--accent); border-color:var(--accent);
-    box-shadow:0 0 15px var(--accent);
+    color:#fff; border-color:var(--accent3);
+    background:rgba(10,132,255,0.55);
+    box-shadow:0 0 20px rgba(10,132,255,0.65), var(--specular);
     animation:pulse-ring 1.5s infinite;
   }
   @keyframes pulse-ring {
     0% { transform:scale(1); opacity:1; }
-    50% { transform:scale(1.1); opacity:0.8; }
+    50% { transform:scale(1.08); opacity:0.86; }
     100% { transform:scale(1); opacity:1; }
   }
 
-  /* ── FOOTER INPUT ── */
+  /* Unified Pro Monochrome Glass Quick Chips */
+  #quick-chips-bar {
+    display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px 0;
+    justify-content: center;
+  }
+  #quick-chips-bar .chip-btn {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    color: rgba(255, 255, 255, 0.82) !important;
+    padding: 6px 13px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    letter-spacing: -0.01em;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: all 0.18s ease;
+  }
+  #quick-chips-bar .chip-btn:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    color: #fff !important;
+    filter: none !important;
+  }
+
+  /* Centered Pro Composer Dock */
   footer {
-    padding:4px 14px 8px 14px;
-    background:var(--bg);
-    flex-shrink:0;
+    padding: 6px max(20px, calc((100% - 820px) / 2)) 14px;
+    background: transparent;
+    flex-shrink: 0;
   }
   .input-row {
-    display:flex; gap:10px; align-items:center;
-    background:rgba(255,255,255,0.04);
-    border:1px solid rgba(255,255,255,0.1);
-    border-radius:20px; padding:4px 6px 4px 16px;
-    transition:all .3s ease;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+    display: flex; gap: 10px; align-items: center;
+    background: rgba(34, 34, 36, 0.56);
+    backdrop-filter: blur(30px) saturate(170%);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px; padding: 6px 7px 6px 8px;
+    transition: all .22s ease;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
   .input-row:focus-within {
-    border-color:var(--accent);
-    background:rgba(255,255,255,0.06);
-    box-shadow:0 0 18px rgba(79,142,255,.15);
+    border-color: rgba(255, 255, 255, 0.32);
+    background: rgba(42, 42, 46, 0.68);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   }
   #user-input {
     flex:1; background:none; border:none; outline:none;
-    color:var(--text); font-family:'DM Sans',sans-serif;
-    font-size:13px; resize:none; line-height:1.4;
-    max-height:80px; min-height:20px; padding:4px 0;
+    color:rgba(255,255,255,0.95); font-family:var(--font-ui);
+    font-size:13.5px; resize:none; line-height:1.4;
+    max-height:80px; min-height:20px; padding:5px 4px;
   }
   #user-input::placeholder { color:var(--muted); }
   #send-btn {
-    width:32px; height:32px; border-radius:50%;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    border:none; cursor:pointer;
+    width:34px; height:34px; border-radius:50%;
+    background: linear-gradient(145deg, #ffffff, #d4d4d8);
+    border:1px solid rgba(255,255,255,0.45); cursor:pointer;
     display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; transition:opacity .2s,transform .15s;
-    color:#fff; font-size:14px;
+    flex-shrink:0; transition:all .2s cubic-bezier(.2,.8,.2,1);
+    color:#09090b; font-size:14px; font-weight:700;
+    box-shadow: 0 4px 16px rgba(255,255,255,0.2), inset 0 1px 0 rgba(255,255,255,0.8);
   }
-  #send-btn:hover { transform:scale(1.06); }
+  #send-btn:hover { transform:scale(1.07); filter:brightness(1.1); }
+  #send-btn:active { transform:scale(0.94); }
   #send-btn:disabled { opacity:.35; cursor:not-allowed; transform:none; }
   .footer-hint {
-    display:none;
+    display:block;
+    text-align:center;
+    font-size:10.5px;
+    color:rgba(235,235,245,0.42);
+    margin-top:6px;
+    letter-spacing:0.01em;
   }
 
   /* ── MULTI-UPLOAD PREVIEW ── */
@@ -455,75 +821,267 @@
   .remove-item { cursor:pointer; color:#ff5f57; font-size:12px; margin-left:4px; }
 
   #upload-btn {
-    width:32px; height:32px; border-radius:50%;
-    background:var(--surface2); border:1px solid var(--border);
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16);
+    box-shadow: var(--specular);
+    backdrop-filter: blur(16px);
     cursor:pointer; display:flex; align-items:center; justify-content:center;
-    color:var(--muted); transition:all .2s; font-size:14px;
+    color:rgba(255,255,255,0.88); transition:all .2s cubic-bezier(.2,.8,.2,1); font-size:14px;
   }
-  #upload-btn:hover { border-color:var(--accent); color:var(--accent); }
+  #upload-btn:hover { background:rgba(255,255,255,0.16); border-color:rgba(255,255,255,0.28); transform:scale(1.05); }
+  /* ── 4 APPLE AMBIENT THEMES ── */
+  body[data-theme="aurora"] { --accent:#bf5af2; --accent2:#5e5ce6; --accent3:#ff6482; }
+  body[data-theme="aurora"]::before { background: radial-gradient(circle, rgba(191,90,242,0.55) 0%, rgba(94,92,230,0.3) 45%, transparent 72%); }
+  body[data-theme="aurora"]::after  { background: radial-gradient(circle, rgba(255,100,130,0.32) 0%, rgba(100,210,255,0.22) 50%, transparent 74%); }
+
+  body[data-theme="emerald"] { --accent:#30d158; --accent2:#0a84ff; --accent3:#64d2ff; }
+  body[data-theme="emerald"]::before { background: radial-gradient(circle, rgba(48,209,88,0.48) 0%, rgba(10,132,255,0.24) 48%, transparent 72%); }
+  body[data-theme="emerald"]::after  { background: radial-gradient(circle, rgba(100,210,255,0.32) 0%, rgba(48,209,88,0.2) 50%, transparent 74%); }
+
+  body[data-theme="graphite"] { --accent:#a1a1aa; --accent2:#52525b; --accent3:#e4e4e7; }
+  body[data-theme="graphite"]::before { background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(161,161,170,0.08) 48%, transparent 72%); }
+  body[data-theme="graphite"]::after  { background: radial-gradient(circle, rgba(255,255,255,0.16) 0%, rgba(82,82,91,0.08) 50%, transparent 74%); }
+  body[data-theme="ocean"] { --accent:#0a84ff; --accent2:#5e5ce6; --accent3:#64d2ff; --bg:#05060a; }
+  body[data-theme="ocean"]::before { background: radial-gradient(circle, rgba(10,132,255,0.55) 0%, rgba(94,92,230,0.28) 45%, transparent 72%); }
+  body[data-theme="ocean"]::after  { background: radial-gradient(circle, rgba(100,210,255,0.34) 0%, rgba(191,90,242,0.28) 48%, transparent 74%); }
+
+  /* ── HEADER ACTIVE MODEL PILL ── */
+  .model-pill {
+    font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.9);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    padding: 3px 11px; border-radius: 999px;
+    cursor: pointer; -webkit-app-region: no-drag;
+    box-shadow: var(--specular);
+    transition: all 0.2s ease;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .model-pill:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.3); }
+
+  /* ── COLLAPSIBLE ••• MORE MENU ── */
+  .more-menu-wrap { position: relative; }
+  .more-dropdown {
+    display: none; position: absolute; top: calc(100% + 8px); right: 0;
+    min-width: 215px; padding: 6px;
+    background: rgba(24, 26, 38, 0.84);
+    backdrop-filter: blur(32px) saturate(190%);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    box-shadow: 0 18px 46px rgba(0,0,0,0.58), var(--specular);
+    z-index: 500; flex-direction: column; gap: 2px;
+    animation: slide-in 0.16s ease;
+  }
+  .more-dropdown.open { display: flex; }
+  .more-item {
+    width: 100%; background: none; border: none; color: rgba(255,255,255,0.9);
+    padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left;
+    font-family: var(--font-ui); transition: background 0.15s ease;
+  }
+  .more-item:hover { background: rgba(255,255,255,0.12); }
+
+  /* ── THEME SWATCHES ── */
+  .theme-swatches { display: flex; gap: 8px; justify-content: center; margin: 12px 0 14px; }
+  .theme-swatch {
+    width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.2); transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .theme-swatch:hover { transform: scale(1.12); }
+  .theme-swatch.active { border-color: #fff; transform: scale(1.14); box-shadow: 0 0 12px rgba(255,255,255,0.45); }
+
+  /* ── SPOTLIGHT COMMAND PALETTE (Cmd+K / Ctrl+K) ── */
+  #cmd-palette-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(4, 6, 12, 0.56);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    z-index: 15000; align-items: flex-start; justify-content: center;
+    padding-top: 12vh; padding-left: 16px; padding-right: 16px;
+  }
+  #cmd-palette {
+    width: 100%; max-width: 520px;
+    background: rgba(26, 28, 42, 0.82);
+    backdrop-filter: blur(36px) saturate(190%); -webkit-backdrop-filter: blur(36px) saturate(190%);
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 22px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.68), var(--specular);
+    overflow: hidden; animation: toastIn 0.18s ease;
+  }
+  #cp-search {
+    width: 100%; background: none; border: none; outline: none;
+    color: #fff; font-family: var(--font-ui); font-size: 15px;
+    padding: 15px 18px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  #cp-results { max-height: 310px; overflow-y: auto; padding: 6px; }
+  .cp-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 12px; cursor: pointer;
+    color: rgba(255,255,255,0.92); font-size: 13px;
+    transition: background 0.14s ease;
+  }
+  .cp-item:hover { background: rgba(10,132,255,0.24); }
+  .cp-item span.cp-sub { font-size: 11px; color: var(--muted); }
+
+  /* ── DRAG & DROP OVERLAY ── */
+  #drag-overlay {
+    display: none; position: fixed; inset: 14px;
+    border-radius: 26px; z-index: 18000;
+    background: rgba(10, 132, 255, 0.14);
+    backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 2px dashed rgba(100, 210, 255, 0.65);
+    align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+    color: #fff; font-size: 18px; font-weight: 600; pointer-events: none;
+  }
+
+  /* ── IMAGE SHIMMER SKELETON ── */
+  .vexa-img-skeleton {
+    width: 100%; max-width: 520px; height: 280px; border-radius: 14px;
+    background: linear-gradient(110deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.04) 75%);
+    background-size: 200% 100%;
+    animation: vexaShimmer 1.4s linear infinite;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 12.5px; margin-top: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .vexa-img-fade { opacity: 0; transition: opacity 0.45s ease; }
+  .vexa-img-fade.loaded { opacity: 1; }
+
+  /* ── CHATGPT-STYLE STREAMING CURSOR ── */
+  .vexa-cursor {
+    display: inline-block; width: 6px; height: 14px;
+    margin-left: 3px; border-radius: 2px;
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(255,255,255,0.65);
+    vertical-align: -2px;
+    animation: cursorBlink 0.75s steps(1) infinite;
+  }
+  @keyframes cursorBlink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  /* ── MESSAGE TIMESTAMP & ACTION PILLS ── */
+  .msg-meta { display: flex; align-items: center; gap: 6px; margin-top: 8px; opacity: 0.55; transition: opacity 0.2s; flex-wrap: wrap; }
+  .bubble:hover .msg-meta { opacity: 1; }
+  .msg-time { font-size: 10px; color: var(--muted); margin-right: 4px; }
+  .msg-action-pill {
+    font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.85); cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .msg-action-pill:hover { background: rgba(255,255,255,0.16); color: #fff; }
+
+  /* ── DEMO WALKTHROUGH CARD ── */
+  .demo-walkthrough {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+  }
+  .demo-step-btn {
+    font-size: 11.5px; font-weight: 500; padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+    color: rgba(255,255,255,0.92); cursor: pointer; transition: all 0.2s ease;
+  }
+  .demo-step-btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.28); transform: translateY(-1px); }
+
+  /* ── SIDEBAR NAV ITEMS (ChatGPT / WongSaang style) ── */
+  .sidebar-nav {
+    padding: 8px; border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .sidebar-nav-btn {
+    width: 100%; background: none; border: none; color: rgba(255,255,255,0.78);
+    padding: 8px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; gap: 9px; text-align: left;
+    font-family: var(--font-ui); transition: all 0.16s ease;
+  }
+  .sidebar-nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .sidebar-new-btn {
+    width: 100%; background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #fff; padding: 9px 12px; border-radius: 12px;
+    font-size: 13px; font-weight: 500; font-family: var(--font-ui);
+    cursor: pointer; display: flex; align-items: center; gap: 8px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+    transition: all 0.18s ease;
+  }
+  .sidebar-new-btn:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.24); }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: transparent; border: 1px solid transparent;
+    color: rgba(255,255,255,0.78); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    -webkit-app-region: no-drag; transition: all 0.16s ease;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.12); color: #fff; }
+  #upload-btn:active { transform:scale(0.94); }
 </style>
 </head>
 <body>
 
-<!-- Custom Title Bar -->
-<div id="titlebar">
-  <div class="tb-logo">✦</div>
-  <span class="tb-title">IP Vexa</span>
+<!-- Minimal Unified Header Bar (ChatGPT-style) -->
+<div id="titlebar" style="height:46px; padding:0 14px;">
+  <button class="icon-btn" onclick="toggleHistorySidebar()" title="Toggle sidebar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+  </button>
+  <div class="tb-logo" style="padding:0; overflow:hidden; background:none; border-radius:6px;"><img src="./vexa-logo.png" alt="Vexa" style="width:22px; height:22px; object-fit:cover; display:block;" /></div>
+  <span class="tb-title">Vexa</span>
   <div class="tb-spacer"></div>
-  <div class="tb-controls">
-    <button class="tb-btn min"   onclick="window.electronAPI.minimize()"></button>
-    <button class="tb-btn max"   onclick="window.electronAPI.maximize()"></button>
-    <button class="tb-btn close" onclick="window.electronAPI.close()"></button>
-  </div>
-</div>
-
-
-
-<!-- Action Bar -->
-<div class="action-bar">
-  <button class="action-btn" onclick="toggleHistorySidebar()" title="Toggle Saved Chat Sessions Sidebar">
-    <span>💬</span> Chats
-  </button>
-
-  <button class="action-btn" onclick="scanFolder()">
-    <span>📂</span> Folders Check
-  </button>
-  <div id="local-status" style="font-size:10px; color:var(--muted); margin-left:5px;">No folder selected</div>
-  
-  <div class="toggle-container">
-    <span style="font-size:10px; color:var(--accent); font-weight:700;">Live Search</span>
-    <label class="switch">
-      <input type="checkbox" id="search-toggle" checked>
-      <span class="slider"></span>
-    </label>
-  </div>
-
-  <button class="action-btn" id="memory-btn" onclick="showMemoryModal()" title="Self-Learning Memory & User Preferences">
-    <span>🧠</span> Memory
-  </button>
-
-  <button class="action-btn" id="clear-chat-btn" onclick="clearChatDisplay()" title="Clear Chat Screen (Keeps Learned Memory Intact)">
-    <span>🧹</span> Clear Chat
-  </button>
-
-  <div id="perf-badge" style="font-size:10px; color:#34d399; background:rgba(16,185,129,0.12); padding:4px 9px; border-radius:12px; font-weight:700; border:1px solid rgba(16,185,129,0.25); display:flex; align-items:center; gap:4px;" title="Real-time latency performance metric">
-    <span>⚡</span> Latency: 180ms
-  </div>
-
-  <button class="action-btn" onclick="openApiSetup()" title="Configure AI Provider & API Keys">
-    <span>⚙️</span> Settings
-  </button>
-</div>
-
-<!-- Main Workspace Container -->
-<div id="workspace-container" style="display:flex; flex:1; min-height:0; overflow:hidden; position:relative;">
-  <!-- History Sidebar Drawer -->
-  <div id="history-sidebar" style="display:none; width:250px; border-right:1px solid var(--border); background:var(--surface); flex-direction:column; flex-shrink:0; z-index:20;">
-    <div style="padding:12px 14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:var(--surface2);">
-      <span style="font-weight:700; font-size:12px; color:var(--accent);">💬 Chat Sessions</span>
-      <button onclick="createNewChatSession()" class="action-btn" style="padding:4px 10px; font-size:11px;">+ New</button>
+  <div style="display:flex; align-items:center; gap:10px; -webkit-app-region:no-drag;">
+    <div style="display:flex; align-items:center; gap:6px;">
+      <span style="font-size:11px; color:var(--muted); font-weight:500;">Web</span>
+      <label class="switch">
+        <input type="checkbox" id="search-toggle" checked>
+        <span class="slider"></span>
+      </label>
     </div>
-    <div id="chat-threads-list" style="flex:1; overflow-y:auto; padding:8px; display:flex; flex-direction:column; gap:6px;"></div>
+    <button class="icon-btn" onclick="openCmdPalette()" title="Command Palette (Ctrl+K)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+  </div>
+  <div class="tb-controls" style="margin-left:6px;">
+    <button class="tb-btn min"   onclick="window.electronAPI?.minimize()"></button>
+    <button class="tb-btn max"   onclick="window.electronAPI?.maximize()"></button>
+    <button class="tb-btn close" onclick="window.electronAPI?.close()"></button>
+  </div>
+</div>
+
+<!-- Main Workspace Container (2-Column ChatGPT Layout) -->
+<div id="workspace-container" style="display:flex; flex:1; min-height:0; overflow:hidden; position:relative;">
+  <!-- Fixed Left Sidebar (open by default, collapsible) -->
+  <div id="history-sidebar" style="display:flex; width:252px; border-right:1px solid rgba(255,255,255,0.09); background:rgba(14,14,16,0.72); backdrop-filter:blur(28px) saturate(160%); -webkit-backdrop-filter:blur(28px) saturate(160%); flex-direction:column; flex-shrink:0; z-index:20;">
+    <div style="padding:12px 10px 8px;">
+      <button onclick="createNewChatSession()" class="sidebar-new-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New chat
+      </button>
+    </div>
+    <div id="chat-threads-list" style="flex:1; overflow-y:auto; padding:6px 8px; display:flex; flex-direction:column; gap:4px;"></div>
+    <div id="local-status" style="font-size:10px; color:var(--muted); padding:2px 16px;"></div>
+    <div class="sidebar-nav">
+      <button class="sidebar-nav-btn" onclick="scanFolder()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Scan Folder
+      </button>
+      <button class="sidebar-nav-btn" id="memory-btn" onclick="showMemoryModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 0-4 4v1a3 3 0 0 0-2 5.2A3 3 0 0 0 8 17v1a4 4 0 0 0 8 0v-1a3 3 0 0 0 2-4.8A3 3 0 0 0 16 7V6a4 4 0 0 0-4-4z"/></svg>
+        Memory
+      </button>
+      <button class="sidebar-nav-btn" onclick="exportChatMarkdown()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Chat
+      </button>
+      <button class="sidebar-nav-btn" onclick="clearChatDisplay()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        Clear Chat
+      </button>
+      <button class="sidebar-nav-btn" onclick="openApiSetup()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+      <button class="sidebar-nav-btn" id="auth-nav-btn" onclick="openAuthModal()" style="border-top:1px solid rgba(255,255,255,0.06); margin-top:4px; padding-top:10px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="auth-nav-label">Sign In</span>
+      </button>
+    </div>
   </div>
 
   <!-- Chat Area -->
@@ -531,11 +1089,11 @@
 
     <!-- Welcome screen -->
     <div class="welcome" id="welcome" style="display:none">
-      <div class="welcome-orb">✦</div>
-      <div class="welcome-title">Welcome to VEXA AI</div>
-      <div class="welcome-sub">Open-source neural assistant active & ready. 🚀</div>
+      <div class="welcome-orb" style="padding:0; overflow:hidden; background:none; border:none;"><img src="./vexa-logo.png" alt="Vexa Logo" style="width:100%; height:100%; object-fit:cover; display:block;" /></div>
+      <div class="welcome-title">How can I help you?</div>
+      <div class="welcome-sub">Your private AI workspace, ready when you are.</div>
       <div class="chips">
-        <div class="chip" onclick="useChip(this)">Tell me a tech joke 😄</div>
+        <div class="chip" onclick="useChip(this)">Tell me a tech joke</div>
         <div class="chip" onclick="useChip(this)">What can you do?</div>
         <div class="chip" onclick="useChip(this)">Analyze code in current folder</div>
       </div>
@@ -543,11 +1101,11 @@
   </div>
 
   <!-- Code & Artifact Canvas Panel -->
-  <div id="canvas-panel" style="display:none; width:45%; height:100%; border-left:1px solid var(--border); background:var(--surface); flex-direction:column; z-index:20;">
-    <div class="canvas-header" style="padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:var(--surface2);">
-      <span style="font-weight:700; font-size:13px; color:var(--accent);">🎨 Code & Artifact Canvas</span>
+  <div id="canvas-panel" style="display:none; width:45%; height:100%; border-left:1px solid rgba(255,255,255,0.1); background:rgba(18,20,30,0.48); backdrop-filter:blur(30px) saturate(180%); -webkit-backdrop-filter:blur(30px) saturate(180%); flex-direction:column; z-index:20;">
+    <div class="canvas-header" style="padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.04);">
+      <span style="font-weight:600; font-size:13px; color:rgba(255,255,255,0.92);">Code & Artifact Canvas</span>
       <div style="display:flex; gap:8px; align-items:center;">
-        <button onclick="copyCanvasText()" class="action-btn" style="padding:4px 10px; font-size:11px;">📋 Copy</button>
+        <button onclick="copyCanvasText()" class="action-btn" style="padding:4px 10px; font-size:11px;">Copy</button>
         <button onclick="closeCanvas()" style="background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px; padding:0 4px;">✕</button>
       </div>
     </div>
@@ -560,29 +1118,216 @@
   <div id="command-suggestions"></div>
   <div id="upload-preview-list"></div>
 
-  <!-- Quick Action Chips Bar -->
-  <div id="quick-chips-bar" style="display:flex; gap:8px; overflow-x:auto; padding:4px 0 8px 0; margin-bottom:4px;">
-    <button onclick="sendQuickCommand('/ram')" class="chip-btn" style="background:rgba(124,92,252,0.15); border:1px solid rgba(124,92,252,0.3); color:#a78bfa; padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; font-weight:600; white-space:nowrap; display:flex; align-items:center; gap:4px;">⚡ RAM & CPU</button>
-    <button onclick="sendQuickCommand('/image Cinematic portrait of a futuristic AI cyberpunk avatar with glowing neon optics, hyperrealistic 8k render')" class="chip-btn" style="background:rgba(236,72,153,0.15); border:1px solid rgba(236,72,153,0.3); color:#f472b6; padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; font-weight:600; white-space:nowrap; display:flex; align-items:center; gap:4px;">🎨 AI Image (FLUX.1 8K)</button>
-    <button onclick="sendQuickCommand('/scan')" class="chip-btn" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); color:#60a5fa; padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; font-weight:600; white-space:nowrap; display:flex; align-items:center; gap:4px;">📂 Scan Repo</button>
-    <button onclick="sendQuickCommand('/cmd dir')" class="chip-btn" style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:#34d399; padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; font-weight:600; white-space:nowrap; display:flex; align-items:center; gap:4px;">🖥️ Terminal Exec</button>
-    <button onclick="showMemoryModal()" class="chip-btn" style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); color:#fbbf24; padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; font-weight:600; white-space:nowrap; display:flex; align-items:center; gap:4px;">🧠 Memory</button>
-  </div>
-
   <div class="input-row">
     <input type="file" id="file-input" style="display:none" multiple onchange="handleFileSelect(event)" />
-    <button id="upload-btn" onclick="document.getElementById('file-input').click()">📎</button>
-    <textarea id="user-input" rows="1" placeholder="Ask IP Vexa anything or type /..."></textarea>
-    <button id="voice-btn" class="pulse-btn" onclick="toggleVoice()">🎙️</button>
-    <button id="send-btn" onclick="sendMessage()">➤</button>
+    <button id="upload-btn" onclick="document.getElementById('file-input').click()" title="Attach files">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+    </button>
+    <textarea id="user-input" rows="1" placeholder="Ask Vexa anything or type /..."></textarea>
+    <button id="voice-btn" class="pulse-btn" onclick="toggleVoice()" title="Voice input">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    </button>
+    <button id="send-btn" onclick="sendMessage()" title="Send message">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+    </button>
   </div>
+  <div id="footer-hint" class="footer-hint">Ready for interaction</div>
 </footer>
 
 <script>
+// ── FIREBASE AUTH + FIRESTORE (logicq-clanguage) ──
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDjxkk2FVbtvqmhFk1XWUDRRkCgBtdfuBw",
+  authDomain: "logicq-clanguage.firebaseapp.com",
+  projectId: "logicq-clanguage",
+  storageBucket: "logicq-clanguage.firebasestorage.app",
+  messagingSenderId: "898954156375",
+  appId: "1:898954156375:web:838cb0fbbd27bb65f30612",
+  measurementId: "G-EW7Z7K64FM"
+};
+let fbAuth = null, fbDb = null, currentUser = null;
+let _sessionsUnsub = null, _memoryUnsub = null;
+try {
+  if (typeof firebase !== 'undefined') {
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    fbAuth = firebase.auth();
+    fbDb = firebase.firestore();
+    fbAuth.onAuthStateChanged(async (user) => {
+      currentUser = user || null;
+      const lbl = document.getElementById('auth-nav-label');
+      const authOv = document.getElementById('auth-modal-overlay');
+      const authClose = document.getElementById('auth-close-btn');
+      if (lbl) lbl.textContent = user ? (user.displayName || user.email || 'Account') : 'Sign In';
+      if (user) {
+        if (authOv) authOv.style.display = 'none';
+        if (authClose) authClose.style.display = 'flex';
+        document.getElementById('send-btn').disabled = false;
+        document.getElementById('user-input').disabled = false;
+        startRealtimeSync(user.uid);
+        showWelcome();
+      } else {
+        stopRealtimeSync();
+        history = [];
+        chatSessions = [];
+        memoryStore = [];
+        renderChatThreadsList();
+        const chatEl = document.getElementById('chat');
+        if (chatEl) chatEl.innerHTML = '';
+        if (authClose) authClose.style.display = 'none';
+        if (authOv) authOv.style.display = 'flex';
+        document.getElementById('send-btn').disabled = true;
+        document.getElementById('user-input').disabled = true;
+      }
+    });
+  }
+} catch (e) { console.warn('Firebase init:', e.message); }
+
+function openAuthModal() {
+  if (currentUser) {
+    if (confirm(`Sign out of ${currentUser.email}?`)) {
+      saveCurrentChatSession(true).finally(() => {
+        fbAuth.signOut().then(() => {
+          window.location.href = '/';
+        });
+      });
+    }
+    return;
+  }
+  const ov = document.getElementById('auth-modal-overlay');
+  if (ov) ov.style.display = 'flex';
+}
+function closeAuthModal() {
+  if (!currentUser) {
+    showToast('Please sign in to continue', 'info');
+    return;
+  }
+  const ov = document.getElementById('auth-modal-overlay');
+  if (ov) ov.style.display = 'none';
+}
+
+function stopRealtimeSync() {
+  if (_sessionsUnsub) { _sessionsUnsub(); _sessionsUnsub = null; }
+  if (_memoryUnsub) { _memoryUnsub(); _memoryUnsub = null; }
+}
+
+function startRealtimeSync(uid) {
+  stopRealtimeSync();
+  if (!fbDb || !uid) return;
+
+  // Real-time chat sessions listener (cross-device live sync)
+  _sessionsUnsub = fbDb.collection('users').doc(uid)
+    .collection('chat_sessions')
+    .orderBy('updatedAt', 'desc')
+    .limit(50)
+    .onSnapshot((snap) => {
+      chatSessions = snap.docs.map(d => d.data());
+      localStorage.setItem('vexa_chat_sessions', JSON.stringify(chatSessions));
+      renderChatThreadsList();
+      const active = chatSessions.find(s => s.id === currentSessionId);
+      if (active && !isLoading && Array.isArray(active.history) && active.history.length > history.length) {
+        history = active.history;
+        const chatEl = document.getElementById('chat');
+        if (chatEl) {
+          chatEl.innerHTML = '';
+          hideWelcome();
+          history.forEach(m => addBubble(m.role === 'assistant' ? 'ai' : 'user', m.content, true));
+        }
+      }
+    }, (err) => console.warn('Sessions sync error:', err.message));
+
+  // Real-time memory listener (cross-device live sync)
+  _memoryUnsub = fbDb.collection('users').doc(uid)
+    .collection('memory')
+    .orderBy('createdAt', 'desc')
+    .limit(50)
+    .onSnapshot((snap) => {
+      memoryStore = snap.docs.map(d => d.data().fact).filter(Boolean);
+      localStorage.setItem('vexa_learned_memory', JSON.stringify(memoryStore));
+    }, (err) => console.warn('Memory sync error:', err.message));
+}
+
+async function syncMemoryFactToFirestore(fact) {
+  if (!fbDb || !currentUser || !fact) return;
+  try {
+    await fbDb.collection('users').doc(currentUser.uid)
+      .collection('memory').add({
+        fact: String(fact).slice(0, 500),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+  } catch (e) { console.warn('Memory save error:', e.message); }
+}
+
+async function deleteSessionFromFirestore(id) {
+  if (!fbDb || !currentUser || !id) return;
+  try {
+    await fbDb.collection('users').doc(currentUser.uid)
+      .collection('chat_sessions').doc(id).delete();
+  } catch (e) { console.warn('Session delete error:', e.message); }
+}
+async function authEmailAction(isSignUp) {
+  if (!fbAuth) { showToast('Firebase not loaded', 'error'); return; }
+  const email = document.getElementById('auth-email').value.trim();
+  const pass = document.getElementById('auth-password').value;
+  if (!email || !pass) { showToast('Enter email and password', 'error'); return; }
+  try {
+    if (isSignUp) await fbAuth.createUserWithEmailAndPassword(email, pass);
+    else await fbAuth.signInWithEmailAndPassword(email, pass);
+    closeAuthModal();
+  } catch (e) {
+    showToast(e.message || 'Authentication failed', 'error');
+  }
+}
+async function authGoogleSignIn() {
+  if (!fbAuth) { showToast('Firebase not loaded', 'error'); return; }
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await fbAuth.signInWithPopup(provider);
+    closeAuthModal();
+  } catch (e) {
+    showToast(e.message || 'Google sign-in failed', 'error');
+  }
+}
+async function syncSessionToFirestore(session) {
+  if (!fbDb || !currentUser || !session) return;
+  try {
+    const cleanHistory = (session.history || []).slice(-100).map(m => ({
+      role: m.role === 'assistant' ? 'assistant' : 'user',
+      content: String(m.content || '')
+    }));
+    await fbDb.collection('users').doc(currentUser.uid)
+      .collection('chat_sessions').doc(session.id)
+      .set({
+        id: session.id,
+        title: (session.title || 'New chat').slice(0, 120),
+        history: cleanHistory,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+  } catch (e) {
+    console.error('Firestore sync error:', e);
+    showToast('Cloud sync failed: ' + (e.code || e.message), 'error');
+  }
+}
+async function loadSessionsFromFirestore() {
+  if (!fbDb || !currentUser) return;
+  try {
+    const snap = await fbDb.collection('users').doc(currentUser.uid)
+      .collection('chat_sessions').orderBy('updatedAt', 'desc').limit(30).get();
+    if (!snap.empty) {
+      chatSessions = snap.docs.map(d => d.data());
+      localStorage.setItem('vexa_chat_sessions', JSON.stringify(chatSessions));
+      renderChatThreadsList();
+    }
+  } catch (e) { console.warn('Firestore load skipped:', e.message); }
+}
+
+const DEFAULT_AI_PROXY_URL = 'https://vexa-chat-mmn1.netlify.app/api/chat';
+
 // ── STATE ──
 const DEFAULT_NVIDIA_KEY = '';
-let CURRENT_PROVIDER = localStorage.getItem('ip_prime_provider') || 'nvidia';
+let CURRENT_PROVIDER = localStorage.getItem('ip_prime_provider') || 'groq';
 let API_KEY = localStorage.getItem(`ip_prime_key_${CURRENT_PROVIDER}`) || '';
+let IS_DEMO_MODE = localStorage.getItem('vexa_demo_mode') === 'true';
+const HAS_ELECTRON = typeof window.electronAPI !== 'undefined' && !!window.electronAPI;
 let history = [];
 let isLoading = false;
 let currentFiles = [];
@@ -619,6 +1364,7 @@ function saveMemoryFact(fact) {
   const clean = fact.trim();
   if (!clean || memoryStore.includes(clean)) return;
   memoryStore.push(clean);
+  syncMemoryFactToFirestore(clean);
   localStorage.setItem('vexa_learned_memory', JSON.stringify(memoryStore));
 }
 
@@ -635,10 +1381,10 @@ function autoLearnUserContext(userText) {
   if (projectMatch) saveMemoryFact(`Project Context: ${projectMatch[1].trim()}`);
 }
 
-const SYSTEM = `You are **IP Vexa**, a sophisticated, highly intelligent **Multilingual Open-Source Neural Desktop Assistant**.
+const SYSTEM = `You are **Vexa**, a sophisticated, highly intelligent **Multilingual Open-Source Neural Desktop Assistant**.
 
 Operational Core & Identity:
-- **Identity**: Your name is **IP Vexa**. You are an advanced AI companion and productivity partner.
+- **Identity**: Your name is **Vexa**. You are an advanced AI companion and productivity partner.
 - **Multilingual Mastery**: You have FULL native fluency in **English, Hindi (हिंदी), Marathi (मराठी), Hinglish (Hindi written in Roman script), and Marathish**.
 - **Adaptive Communication**: Always understand the user's language and respond naturally in the exact language or dialect the user uses (e.g. if the user talks in Hinglish, respond in warm, natural Hinglish; if the user asks in Marathi, respond in fluent Marathi; if in Hindi, respond in Hindi).
 - **Tone**: Warm, highly helpful, precise, smart, and conversational.
@@ -655,18 +1401,16 @@ window.addEventListener('DOMContentLoaded', () => {
   if (typeof mermaid !== 'undefined') mermaid.initialize({ startOnLoad: false, theme: 'dark' });
 
   document.getElementById('search-toggle').checked = true;
+  applyTheme(localStorage.getItem('vexa_theme_v2') || 'graphite');
+  renderChatThreadsList();
   updateStatusUI();
   updateMuteUI();
   
-  if (!API_KEY) {
-    openApiSetup(true);
-  } else {
-    document.getElementById('api-setup-overlay').style.display = 'none';
-    document.getElementById('send-btn').disabled = false;
-    document.getElementById('user-input').disabled = false;
-    createNewChatSession();
-    showWelcome();
-  }
+  document.getElementById('api-setup-overlay').style.display = 'none';
+  document.getElementById('send-btn').disabled = false;
+  document.getElementById('user-input').disabled = false;
+  createNewChatSession();
+  showWelcome();
 });
 
 function loadChatHistory() {
@@ -681,6 +1425,7 @@ function loadChatHistory() {
 
 function persistChat() {
   localStorage.setItem('vexa_chat_history', JSON.stringify(history));
+  if (history.length > 0) saveCurrentChatSession(false);
 }
 
 const PROVIDERS = {
@@ -745,7 +1490,7 @@ const PROVIDERS = {
     color: '#f55036',
     borderColor: 'rgba(245,80,54,0.4)',
     endpoint: 'https://api.groq.com/openai/v1/chat/completions',
-    model: 'llama-3.3-70b-versatile',
+    model: 'openai/gpt-oss-120b',
     placeholder: 'gsk_...',
     url: 'https://console.groq.com/keys',
     urlText: 'console.groq.com'
@@ -782,22 +1527,259 @@ function openApiSetup(isMandatory = false) {
 
   const closeBtn = document.querySelector('.close-modal-btn');
   if (closeBtn) {
-    closeBtn.style.display = (isMandatory || !API_KEY) ? 'none' : 'block';
-  }
-
-  if (!API_KEY) {
-    document.getElementById('send-btn').disabled = true;
-    document.getElementById('user-input').disabled = true;
+    closeBtn.style.display = 'block';
   }
 }
 
 function closeApiSetup() {
-  if (!API_KEY) {
-    alert('Please enter and save an API key to continue using IP Vexa.');
+  document.getElementById('api-setup-overlay').style.display = 'none';
+  if (currentUser) {
+    document.getElementById('send-btn').disabled = false;
+    document.getElementById('user-input').disabled = false;
+  }
+}
+
+function enterDemoMode() {
+  IS_DEMO_MODE = true;
+  localStorage.setItem('vexa_demo_mode', 'true');
+  document.getElementById('api-setup-overlay').style.display = 'none';
+  document.getElementById('send-btn').disabled = false;
+  document.getElementById('user-input').disabled = false;
+  const hintEl = document.getElementById('footer-hint');
+  if (hintEl) hintEl.textContent = '⚡ Demo Mode active — press Ctrl+K for commands or add an API key in Settings';
+  showWelcome();
+  const walkBub = addBubble('ai', '**Demo Mode Enabled**\n\nTry these quick actions to explore **Vexa**:');
+  const steps = document.createElement('div');
+  steps.className = 'demo-walkthrough';
+  steps.innerHTML = `
+    <button class="demo-step-btn" onclick="sendQuickCommand('/image futuristic glass iPhone glowing on dark marble')">1. Try /image</button>
+    <button class="demo-step-btn" onclick="sendQuickCommand('/help')">2. Try /help</button>
+    <button class="demo-step-btn" onclick="openApiSetup()">3. Open Settings</button>
+  `;
+  walkBub.appendChild(steps);
+}
+
+async function streamTextLikeChatGPT(fullText) {
+  isLoading = true;
+  let cancelled = false;
+  _activeAbortController = { abort: () => { cancelled = true; } };
+  const sendBtn = document.getElementById('send-btn');
+  if (sendBtn) {
+    sendBtn.disabled = false;
+    sendBtn.textContent = '■';
+    sendBtn.title = 'Stop generating';
+    sendBtn.classList.add('busy');
+  }
+
+  showTyping('Vexa is thinking…');
+  await new Promise(r => setTimeout(r, 420));
+  if (cancelled) {
+    removeTyping();
+  } else {
+    removeTyping();
+    const bub = addBubble('ai', '');
+    const tokens = fullText.match(/\S+\s*|\s+/g) || [fullText];
+    let current = '';
+    for (let i = 0; i < tokens.length; i++) {
+      if (cancelled) break;
+      current += tokens[i];
+      bub.innerHTML = marked.parse(current);
+      const lastEl = bub.lastElementChild;
+      if (lastEl && /^(P|LI|H[1-6]|BLOCKQUOTE)$/.test(lastEl.tagName)) {
+        lastEl.insertAdjacentHTML('beforeend', '<span class="vexa-cursor"></span>');
+      } else {
+        bub.insertAdjacentHTML('beforeend', '<span class="vexa-cursor"></span>');
+      }
+      chat.scrollTop = chat.scrollHeight;
+      const delay = tokens[i].includes('\n') ? 45 : Math.min(48, 18 + Math.random() * 20);
+      await new Promise(r => setTimeout(r, delay));
+    }
+    bub.innerHTML = marked.parse(current);
+    postProcessBubbleCodeBlocks(bub);
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    meta.innerHTML = `
+      <span class="msg-time">${timeStr}</span>
+      <button class="msg-action-pill" onclick="copyFullMessage(this)">Copy</button>
+      <button class="msg-action-pill" onclick="regenerateLastMessage()">Regenerate</button>
+      <button class="msg-action-pill" onclick="saveBubbleToMemory(this)">Save Memory</button>
+    `;
+    bub.appendChild(meta);
+    history.push({ role: 'assistant', content: current });
+    persistChat();
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  isLoading = false;
+  _activeAbortController = null;
+  if (sendBtn) {
+    sendBtn.disabled = false;
+    sendBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
+    sendBtn.title = 'Send message';
+    sendBtn.classList.remove('busy');
+  }
+  input.focus();
+}
+
+function generateDemoReply(text) {
+  const lower = text.toLowerCase();
+  if (lower.includes('joke')) {
+    const jokes = [
+      'Why do programmers prefer dark mode? Because **light attracts bugs**! 🐛',
+      'A SQL query walks into a bar, sees two tables, and asks: *"Can I join you?"* 😄',
+      'There are 10 types of people in the world: those who understand binary, and those who don\'t. 💻'
+    ];
+    return jokes[Math.floor(Math.random() * jokes.length)];
+  }
+  if (lower.includes('what can you do') || lower.includes('who are you') || lower.includes('hello') || lower.includes('hi')) {
+    return 'I\'m **Vexa**, a multi-LLM AI desktop workspace.\n\nCurrently running in **Demo Mode**. Try **`/image <prompt>`** for AI image generation, **`/memory`** to view saved context, **`/help`** for commands, or open **Settings** to connect a live API key.';
+  }
+  return `*(Demo Mode)*\n\nYou asked: *"${text}"*\n\nAdd a free API key (**Groq**, **Gemini**, or **NVIDIA NIM**) in **Settings** for live AI responses. You can also try \`/help\`, \`/image <prompt>\`, \`/joke\`, \`/memory\`, or \`/export\`.`;
+}
+
+// ── IN-APP PROMPT MODAL (Electron-safe replacement for window.prompt) ──
+let _promptResolve = null;
+function openPromptModal(title, placeholder = '', defaultVal = '') {
+  return new Promise((resolve) => {
+    _promptResolve = resolve;
+    const overlay = document.getElementById('prompt-modal-overlay');
+    const titleEl = document.getElementById('prompt-modal-title');
+    const inputEl = document.getElementById('prompt-modal-input');
+    titleEl.textContent = title;
+    inputEl.placeholder = placeholder;
+    inputEl.value = defaultVal;
+    overlay.style.display = 'flex';
+    setTimeout(() => inputEl.focus(), 50);
+  });
+}
+function submitPromptModal() {
+  const val = document.getElementById('prompt-modal-input').value;
+  document.getElementById('prompt-modal-overlay').style.display = 'none';
+  if (_promptResolve) { const r = _promptResolve; _promptResolve = null; r(val); }
+}
+function cancelPromptModal() {
+  document.getElementById('prompt-modal-overlay').style.display = 'none';
+  if (_promptResolve) { const r = _promptResolve; _promptResolve = null; r(null); }
+}
+
+function applyTheme(theme) {
+  document.body.setAttribute('data-theme', theme);
+  localStorage.setItem('vexa_theme_v2', theme);
+  document.querySelectorAll('.theme-swatch').forEach(el => {
+    el.classList.toggle('active', el.dataset.theme === theme);
+  });
+}
+
+function toggleMoreMenu(e) {
+  if (e) e.stopPropagation();
+  const dd = document.getElementById('more-dropdown');
+  if (dd) dd.classList.toggle('open');
+}
+function closeMoreMenu() {
+  const dd = document.getElementById('more-dropdown');
+  if (dd) dd.classList.remove('open');
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.more-menu-wrap')) closeMoreMenu();
+});
+
+const PALETTE_ACTIONS = [
+  { label: 'Generate AI Image', sub: '/image', run: () => promptGenerateImage() },
+  { label: 'Scan Project Folder', sub: '/scan', run: () => scanFolder() },
+  { label: 'Show All Commands', sub: '/help', run: () => execSlashCommand('/help') },
+  { label: 'Tell a Tech Joke', sub: '/joke', run: () => execSlashCommand('/joke') },
+  { label: 'View Memory Store', sub: '/memory', run: () => showMemoryModal() },
+  { label: 'Export Chat to Markdown', sub: '/export', run: () => exportChatMarkdown() },
+  { label: 'Clear Chat Screen', sub: '/clear', run: () => clearChatDisplay() },
+  { label: 'Open AI Provider Settings', sub: '/mode', run: () => openApiSetup() }
+];
+function openCmdPalette() {
+  const ov = document.getElementById('cmd-palette-overlay');
+  const inp = document.getElementById('cp-search');
+  if (!ov || !inp) return;
+  ov.style.display = 'flex';
+  inp.value = '';
+  filterCmdPalette('');
+  setTimeout(() => inp.focus(), 40);
+}
+function closeCmdPalette() {
+  const ov = document.getElementById('cmd-palette-overlay');
+  if (ov) ov.style.display = 'none';
+}
+function filterCmdPalette(q) {
+  const box = document.getElementById('cp-results');
+  if (!box) return;
+  const term = (q || '').toLowerCase();
+  const list = PALETTE_ACTIONS.filter(a => a.label.toLowerCase().includes(term) || a.sub.toLowerCase().includes(term));
+  box.innerHTML = list.map((a, i) => `<div class="cp-item" onclick="runPaletteAction(${PALETTE_ACTIONS.indexOf(a)})"><span>${a.label}</span><span class="cp-sub">${a.sub}</span></div>`).join('');
+}
+function runPaletteAction(idx) {
+  closeCmdPalette();
+  const a = PALETTE_ACTIONS[idx];
+  if (a) a.run();
+}
+
+// Drag & Drop File Overlay
+let _dragCounter = 0;
+window.addEventListener('dragenter', (e) => {
+  e.preventDefault(); _dragCounter++;
+  const ov = document.getElementById('drag-overlay');
+  if (ov) ov.style.display = 'flex';
+});
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('dragleave', (e) => {
+  e.preventDefault(); _dragCounter = Math.max(0, _dragCounter - 1);
+  if (_dragCounter === 0) {
+    const ov = document.getElementById('drag-overlay');
+    if (ov) ov.style.display = 'none';
+  }
+});
+window.addEventListener('drop', (e) => {
+  e.preventDefault(); _dragCounter = 0;
+  const ov = document.getElementById('drag-overlay');
+  if (ov) ov.style.display = 'none';
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+    handleFileSelect({ target: { files: e.dataTransfer.files } });
+    showToast(`Attached ${e.dataTransfer.files.length} file(s)`, 'success');
+  }
+});
+
+let _activeAbortController = null;
+function regenerateLastMessage() {
+  const lastUser = [...history].reverse().find(m => m.role === 'user');
+  if (!lastUser) { showToast('Nothing to regenerate yet', 'info'); return; }
+  const inp = document.getElementById('user-input');
+  inp.value = lastUser.content;
+  sendMessage();
+}
+function saveBubbleToMemory(btn) {
+  const bub = btn.closest('.bubble');
+  if (!bub) return;
+  const txt = bub.innerText.replace(/Copy|Regenerate|Save Memory/g, '').trim().slice(0, 120);
+  if (txt) {
+    saveMemoryFact(txt);
+    showToast('Saved insight to Memory', 'success');
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    const ov = document.getElementById('cmd-palette-overlay');
+    if (ov && ov.style.display === 'flex') closeCmdPalette();
+    else openCmdPalette();
     return;
   }
-  document.getElementById('api-setup-overlay').style.display = 'none';
-}
+  if (e.key === 'Escape') {
+    const cp = document.getElementById('cmd-palette-overlay');
+    if (cp && cp.style.display === 'flex') { closeCmdPalette(); return; }
+    const promptOverlay = document.getElementById('prompt-modal-overlay');
+    if (promptOverlay && promptOverlay.style.display === 'flex') { cancelPromptModal(); return; }
+    const apiOverlay = document.getElementById('api-setup-overlay');
+    if (apiOverlay && apiOverlay.style.display === 'flex') { closeApiSetup(); }
+  }
+});
 
 function toggleProviderHint() {
   const p = document.getElementById('provider-select').value;
@@ -835,9 +1817,14 @@ function updateStatusUI() {
   if (topSelect) topSelect.value = CURRENT_PROVIDER;
   if (modalSelect) modalSelect.value = CURRENT_PROVIDER;
 
+  const pill = document.getElementById('model-pill');
+  const config = PROVIDERS[CURRENT_PROVIDER] || PROVIDERS.anthropic;
+  if (pill) {
+    pill.textContent = (IS_DEMO_MODE && !API_KEY) ? 'Demo Mode' : config.badge;
+  }
+
   const label = document.querySelector('.api-label');
   if (!label) return;
-  const config = PROVIDERS[CURRENT_PROVIDER] || PROVIDERS.anthropic;
   label.textContent = config.badge;
   label.style.borderColor = config.borderColor;
 }
@@ -898,12 +1885,14 @@ function togglePomodoroTimer() {
   }, 1000);
 }
 
-function triggerMusicAutopilot() {
-  const query = prompt('Enter song or playlist to play (or press OK for default music):') || 'lofi hip hop';
+async function triggerMusicAutopilot() {
+  const raw = await openPromptModal('🎵 Music Autopilot', 'Enter song or playlist (leave blank for lofi hip hop)', 'lofi hip hop');
+  if (raw === null) return;
+  const query = raw.trim() || 'lofi hip hop';
   addBubble('user', `🎵 /music ${query}`);
   const encoded = encodeURIComponent(query);
   const musicUrl = `https://open.spotify.com/search/${encoded}`;
-  window.open(musicUrl, '_blank');
+  window.open(musicUrl, '_blank', 'noopener,noreferrer');
   addBubble('ai', `🎵 **Music Autopilot Activated:** Playing \`${query}\` on Spotify! 🎧`);
 }
 let chatSessions = JSON.parse(localStorage.getItem('vexa_chat_sessions') || '[]');
@@ -927,9 +1916,9 @@ function renderChatThreadsList() {
     return;
   }
   container.innerHTML = chatSessions.map(s => `
-    <div onclick="switchChatSession('${s.id}')" style="padding:8px 10px; border-radius:8px; background:${s.id === currentSessionId ? 'rgba(79,142,255,0.15)' : 'var(--surface2)'}; border:1px solid ${s.id === currentSessionId ? 'var(--accent)' : 'var(--border)'}; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
-      <span style="font-size:11px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:170px;">💬 ${s.title || 'Chat Thread'}</span>
-      <button onclick="event.stopPropagation(); deleteChatSession('${s.id}')" style="background:none; border:none; color:#ff5f57; cursor:pointer; font-size:11px;">✕</button>
+    <div onclick="switchChatSession('${s.id}')" class="thread-card ${s.id === currentSessionId ? 'active' : ''}">
+      <span style="font-size:11.5px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:176px;">${s.title || 'Chat Thread'}</span>
+      <button class="thread-del-btn" onclick="event.stopPropagation(); deleteChatSession('${s.id}')" title="Delete thread">✕</button>
     </div>
   `).join('');
 }
@@ -945,10 +1934,11 @@ function createNewChatSession() {
   renderChatThreadsList();
 }
 
-function saveCurrentChatSession() {
-  if (history.length === 0) return;
+let _syncDebounce = null;
+function saveCurrentChatSession(immediate = false) {
+  if (history.length === 0) return Promise.resolve();
   const firstUserMsg = history.find(m => m.role === 'user');
-  const title = firstUserMsg ? firstUserMsg.content.slice(0, 25) + '...' : 'Chat Session';
+  const title = firstUserMsg ? firstUserMsg.content.slice(0, 32) : 'Chat Session';
   const existingIdx = chatSessions.findIndex(s => s.id === currentSessionId);
   if (existingIdx >= 0) {
     chatSessions[existingIdx].history = history;
@@ -957,6 +1947,13 @@ function saveCurrentChatSession() {
     chatSessions.unshift({ id: currentSessionId, title, history });
   }
   localStorage.setItem('vexa_chat_sessions', JSON.stringify(chatSessions));
+  renderChatThreadsList();
+  const savedSess = chatSessions.find(s => s.id === currentSessionId);
+  if (!savedSess) return Promise.resolve();
+  if (immediate) return syncSessionToFirestore(savedSess);
+  clearTimeout(_syncDebounce);
+  _syncDebounce = setTimeout(() => syncSessionToFirestore(savedSess), 250);
+  return Promise.resolve();
 }
 
 function switchChatSession(id) {
@@ -976,17 +1973,40 @@ function switchChatSession(id) {
 function deleteChatSession(id) {
   chatSessions = chatSessions.filter(s => s.id !== id);
   localStorage.setItem('vexa_chat_sessions', JSON.stringify(chatSessions));
+  deleteSessionFromFirestore(id);
   if (currentSessionId === id) {
-    createNewChatSession();
-  } else {
-    renderChatThreadsList();
+    currentSessionId = 'sess_' + Date.now();
+    localStorage.setItem('vexa_active_session_id', currentSessionId);
+    history = [];
+    localStorage.removeItem('vexa_chat_history');
+    document.getElementById('chat').innerHTML = '';
+    showWelcome();
   }
+  renderChatThreadsList();
+}
+
+function showToast(message, type = 'info') {
+  let container = document.getElementById('vexa-toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'vexa-toast-container';
+    document.body.appendChild(container);
+  }
+  const el = document.createElement('div');
+  el.className = `vexa-toast ${type}`;
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-8px) scale(0.96)';
+    setTimeout(() => el.remove(), 260);
+  }, 2800);
 }
 
 // ── EXPORT CHAT ──
 function exportChatMarkdown() {
   if (history.length === 0) {
-    alert('No chat history to export!');
+    showToast('No chat history to export yet', 'info');
     return;
   }
   let md = `# VEXA AI Chat Export ✦\n\nDate: ${new Date().toLocaleString()}\n\n---\n\n`;
@@ -1004,29 +2024,45 @@ function exportChatMarkdown() {
 }
 
 // ── AI IMAGE GENERATOR ──
-function promptGenerateImage() {
-  const promptText = prompt('Enter a detailed description for the AI image you want to generate:');
-  if (promptText) {
-    generateAIImage(promptText);
+async function promptGenerateImage() {
+  const promptText = await openPromptModal('🎨 AI Image Generator', 'Describe the image you want to create...');
+  if (promptText && promptText.trim()) {
+    generateAIImage(promptText.trim());
   }
 }
 
 function generateAIImage(promptText) {
   addBubble('user', `🎨 /image ${promptText}`);
-  showTyping();
   const cleanPrompt = promptText.trim();
   const encoded = encodeURIComponent(cleanPrompt);
   const seed = Math.floor(Math.random() * 1000000);
-  
-  // FLUX.1 Ultra HD Model with prompt enhancement and 1024x768 HD resolution
   const imageUrl = `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=768&model=flux&nologo=true&enhance=true&seed=${seed}`;
-  
-  setTimeout(() => {
-    removeTyping();
-    const mdImage = `🖼️ **Generated AI Artwork** *(FLUX.1 Ultra HD Engine)*\n\n![AI Generated Image: ${cleanPrompt}](${imageUrl})\n\n✨ **Engine**: \`FLUX.1 Realism\` | 📐 **Resolution**: \`1024x768 HD\`\n\n[🔍 View Full Resolution Image](${imageUrl})`;
-    addBubble('ai', mdImage);
-    history.push({ role: 'assistant', content: mdImage });
-  }, 800);
+
+  const bub = addBubble('ai', `🖼️ **Generating AI Artwork** *(FLUX.1 Engine)*\n\nPrompt: *${cleanPrompt}*`);
+  const skel = document.createElement('div');
+  skel.className = 'vexa-img-skeleton';
+  skel.textContent = '✨ Rendering with FLUX.1…';
+  bub.appendChild(skel);
+
+  const img = document.createElement('img');
+  img.alt = cleanPrompt;
+  img.className = 'vexa-img-fade';
+  img.style.display = 'none';
+  img.onload = () => {
+    skel.remove();
+    img.style.display = 'block';
+    requestAnimationFrame(() => img.classList.add('loaded'));
+    chat.scrollTop = chat.scrollHeight;
+  };
+  img.onerror = () => {
+    skel.style.animation = 'none';
+    skel.style.color = '#ff9f0a';
+    skel.innerHTML = '⚠️ Image service is busy right now (HTTP 503). Try again in a moment.';
+  };
+  img.src = imageUrl;
+  bub.appendChild(img);
+  history.push({ role: 'assistant', content: `Generated image for: ${cleanPrompt}\n${imageUrl}` });
+  chat.scrollTop = chat.scrollHeight;
 }
 
 function saveApiKey() {
@@ -1036,16 +2072,18 @@ function saveApiKey() {
   if (provider === 'custom') {
     const endpoint = document.getElementById('custom-endpoint-input').value.trim();
     const model = document.getElementById('custom-model-input').value.trim();
-    if (!endpoint) { alert('Please enter a custom Endpoint URL.'); return; }
+    if (!endpoint) { showToast('Please enter a custom Endpoint URL', 'error'); return; }
     localStorage.setItem('vexa_custom_endpoint', endpoint);
     localStorage.setItem('vexa_custom_model', model || 'default');
   } else if (!key) {
-    alert('Please enter an API key to continue.');
+    showToast('Please enter an API key to continue', 'error');
     return;
   }
 
   CURRENT_PROVIDER = provider;
   API_KEY = key;
+  IS_DEMO_MODE = false;
+  localStorage.setItem('vexa_demo_mode', 'false');
   localStorage.setItem('ip_prime_provider', provider);
   localStorage.setItem(`ip_prime_key_${provider}`, key);
 
@@ -1068,11 +2106,11 @@ function showWelcome() {
     welcomeEl.className = 'welcome';
     welcomeEl.id = 'welcome';
     welcomeEl.innerHTML = `
-      <div class="welcome-orb">✦</div>
-      <div class="welcome-title">IP Vexa</div>
-      <div class="welcome-sub">Open-Source Neural Assistant • Active & Ready 🚀</div>
+      <div class="welcome-orb" style="padding:0; overflow:hidden; background:none; border:none;"><img src="./vexa-logo.png" alt="Vexa Logo" style="width:100%; height:100%; object-fit:cover; display:block;" /></div>
+      <div class="welcome-title">Vexa</div>
+      <div class="welcome-sub">Your private AI workspace, ready when you are.</div>
       <div class="chips">
-        <div class="chip" onclick="useChip(this)">Tell me a tech joke 😄</div>
+        <div class="chip" onclick="useChip(this)">Tell me a tech joke</div>
         <div class="chip" onclick="useChip(this)">What can you do?</div>
         <div class="chip" onclick="useChip(this)">Analyze code in current folder</div>
       </div>
@@ -1086,26 +2124,31 @@ function showWelcome() {
 }
 
 function openLink(url) {
-  const { shell } = require('electron');
-  if (shell) shell.openExternal(url);
+  if (!url || url === '#') return;
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 // ── CONTINUOUS VOICE MODE ──
+function setFooterHint(msg) {
+  const el = document.getElementById('footer-hint');
+  if (el) el.textContent = msg;
+}
+
 function toggleVoice() {
   if (isMicActive) {
-    // Turn mic OFF
     isMicActive = false;
     isListening = false;
     if (recognition) {
       try { recognition.stop(); } catch(e) {}
     }
-    document.getElementById('voice-btn').classList.remove('listening');
-    document.getElementById('footer-hint').textContent = 'Ready for interaction';
+    const vb = document.getElementById('voice-btn');
+    if (vb) vb.classList.remove('listening');
+    setFooterHint('Ready for interaction');
     return;
   }
   
   if (!('webkitSpeechRecognition' in window)) {
-    alert('Voice recognition is not supported in this environment.');
+    addBubble('ai', '🎙️ Voice recognition is not supported in this browser/environment.');
     return;
   }
 
@@ -1123,8 +2166,9 @@ function initRecognition() {
 
   recognition.onstart = () => {
     isListening = true;
-    document.getElementById('voice-btn').classList.add('listening');
-    document.getElementById('footer-hint').textContent = 'Listening (Hands-Free Mode)...';
+    const vb = document.getElementById('voice-btn');
+    if (vb) vb.classList.add('listening');
+    setFooterHint('Listening (Hands-Free Mode)...');
   };
 
   recognition.onresult = (event) => {
@@ -1148,23 +2192,29 @@ function initRecognition() {
 
   recognition.onend = () => {
     if (isMicActive) {
-      try { recognition.start(); } catch(e) { setTimeout(initRecognition, 500); }
+      try { recognition.start(); } catch(e) {
+        isMicActive = false;
+        isListening = false;
+        const vb = document.getElementById('voice-btn');
+        if (vb) vb.classList.remove('listening');
+        setFooterHint('Ready for interaction');
+      }
     } else {
       isListening = false;
-      document.getElementById('voice-btn').classList.remove('listening');
-      document.getElementById('footer-hint').textContent = 'Ready for interaction';
+      const vb = document.getElementById('voice-btn');
+      if (vb) vb.classList.remove('listening');
+      setFooterHint('Ready for interaction');
     }
   };
 
   recognition.onerror = (e) => {
-    console.error(e);
-    if (isMicActive) {
-      setTimeout(() => {
-        if (isMicActive) {
-          try { recognition.start(); } catch(err) { initRecognition(); }
-        }
-      }, 500);
-    }
+    console.error('Voice error:', e?.error || e);
+    isMicActive = false;
+    isListening = false;
+    const vb = document.getElementById('voice-btn');
+    if (vb) vb.classList.remove('listening');
+    setFooterHint('Mic unavailable — click to retry');
+    addBubble('ai', `🎙️ **Voice Error:** \`${e?.error || 'microphone unavailable'}\`. Please check mic permissions and try again.`);
   };
 
   try {
@@ -1215,7 +2265,11 @@ function addBubble(role, text, silent = false) {
   row.className = `msg-row ${role}`;
   const av = document.createElement('div');
   av.className = `avatar ${role}`;
-  av.textContent = role === 'ai' ? '✦' : '👤';
+  if (role === 'ai') {
+    av.innerHTML = '<img src="./vexa-logo.png" alt="Vexa" style="width:100%;height:100%;object-fit:cover;display:block;" />';
+  } else {
+    av.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+  }
   const bub = document.createElement('div');
   bub.className = `bubble ${role}`;
   
@@ -1261,13 +2315,17 @@ function addBubble(role, text, silent = false) {
       });
     });
 
-    // Message Actions
-    const actions = document.createElement('div');
-    actions.className = 'msg-actions';
-    actions.innerHTML = `
-      <span class="action-icon" onclick="copyFullMessage(this)" title="Copy">📋</span>
+    // Message Timestamp & Quick Action Pills
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    meta.innerHTML = `
+      <span class="msg-time">${timeStr}</span>
+      <button class="msg-action-pill" onclick="copyFullMessage(this)">Copy</button>
+      <button class="msg-action-pill" onclick="regenerateLastMessage()">Regenerate</button>
+      <button class="msg-action-pill" onclick="saveBubbleToMemory(this)">Save Memory</button>
     `;
-    bub.appendChild(actions);
+    bub.appendChild(meta);
     
     // Process standard code blocks
     postProcessBubbleCodeBlocks(bub);
@@ -1300,7 +2358,10 @@ function postProcessBubbleCodeBlocks(bub) {
       wrapper.className = 'code-header';
       wrapper.innerHTML = `
         <span class="code-lang">${lang}</span>
-        <button class="copy-btn" onclick="copyCode(this, ${idx})">📋 Copy Code</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="copy-btn" onclick="openCanvas(this)">Canvas</button>
+          <button class="copy-btn" onclick="copyCode(this, ${idx})">Copy</button>
+        </div>
       `;
       pre.prepend(wrapper);
       if (typeof hljs !== 'undefined') hljs.highlightElement(code);
@@ -1370,7 +2431,7 @@ window.copyCanvasText = () => {
   const code = document.getElementById('canvas-content').textContent;
   if (!code) return;
   navigator.clipboard.writeText(code);
-  alert('Canvas content copied to clipboard!');
+  showToast('Canvas content copied to clipboard', 'success');
 };
 
 function quickSwitchModel(providerKey) {
@@ -1388,15 +2449,17 @@ function quickSwitchModel(providerKey) {
   }
 }
 
-function showTyping() {
+function showTyping(label = 'Vexa is thinking…') {
   hideWelcome();
+  removeTyping();
   const row = document.createElement('div');
   row.className = 'msg-row ai'; row.id = 'typing';
   const av = document.createElement('div');
-  av.className = 'avatar ai'; av.textContent = '✦';
+  av.className = 'avatar ai';
+  av.innerHTML = '<img src="./vexa-logo.png" alt="Vexa" style="width:100%;height:100%;object-fit:cover;display:block;" />';
   const bub = document.createElement('div');
   bub.className = 'bubble ai';
-  bub.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  bub.innerHTML = `<div class="vexa-loader"><div class="vexa-matrix">${'<span></span>'.repeat(16)}</div><span class="vexa-thinking-label">${label}</span></div>`;
   row.appendChild(av); row.appendChild(bub);
   chat.appendChild(row);
   chat.scrollTop = chat.scrollHeight;
@@ -1506,7 +2569,7 @@ function handleCommandInput(e) {
   }
 }
 
-async function execSlashCommand(cmd) {
+async function execSlashCommand(cmd, arg = '') {
   const input = document.getElementById('user-input');
   input.value = '';
   document.getElementById('command-suggestions').style.display = 'none';
@@ -1533,6 +2596,10 @@ async function execSlashCommand(cmd) {
       break;
     case '/ip':
       addBubble('user', '/ip');
+      if (!HAS_ELECTRON) {
+        addBubble('ai', '🖥️ **`/ip` requires the Vexa Electron desktop app.** Open via `npm start` inside `extracted_app/` to run real system diagnostics.');
+        break;
+      }
       showTyping();
       const ipCmd = isWin ? 'ipconfig' : 'hostname -I || ip addr || ifconfig';
       window.electronAPI.exec(ipCmd).then(res => {
@@ -1541,36 +2608,58 @@ async function execSlashCommand(cmd) {
       break;
     case '/cpu':
       addBubble('user', '/cpu');
+      if (!HAS_ELECTRON) {
+        addBubble('ai', '🖥️ **`/cpu` requires the Vexa Electron desktop app.** Open via `npm start` inside `extracted_app/` to inspect real CPU load.');
+        break;
+      }
       showTyping();
-      const cpuCmd = isWin ? 'wmic cpu get loadpercentage' : 'top -bn1 | head -n 10 || uptime';
+      const cpuCmd = isWin
+        ? `powershell -NoProfile -Command "$avg=(Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average; 'CPU Load: ' + [math]::Round($avg,1) + '%'"`
+        : 'top -bn1 | head -n 10 || uptime';
       window.electronAPI.exec(cpuCmd).then(res => {
         removeTyping(); addBubble('ai', `**CPU Metrics:**\n\`\`\`\n${res}\n\`\`\``);
       });
       break;
     case '/ram':
       addBubble('user', '/ram');
+      if (!HAS_ELECTRON) {
+        addBubble('ai', '🖥️ **`/ram` requires the Vexa Electron desktop app.** Open via `npm start` inside `extracted_app/` to inspect real RAM usage.');
+        break;
+      }
       showTyping();
-      const ramCmd = isWin ? 'wmic OS get FreePhysicalMemory,TotalVisibleMemorySize /Value' : 'free -h || vm_stat';
+      const ramCmd = isWin
+        ? `powershell -NoProfile -Command "$o=Get-CimInstance Win32_OperatingSystem; 'Free RAM: {0:N2} GB / Total RAM: {1:N2} GB' -f ($o.FreePhysicalMemory/1MB), ($o.TotalVisibleMemorySize/1MB)"`
+        : 'free -h || vm_stat';
       window.electronAPI.exec(ramCmd).then(res => {
         removeTyping(); addBubble('ai', `**Memory Metrics:**\n\`\`\`\n${res}\n\`\`\``);
       });
       break;
     case '/cmd':
-      const userCmd = prompt('Enter command to execute (e.g. ls -la, ping -c 4 google.com):');
-      if (userCmd) {
-        addBubble('user', `/cmd ${userCmd}`);
+      if (!HAS_ELECTRON) {
+        addBubble('user', arg ? `/cmd ${arg}` : '/cmd');
+        addBubble('ai', '🖥️ **`/cmd` requires the Vexa Electron desktop app.** Shell execution is disabled in the browser for safety.');
+        break;
+      }
+      const userCmd = arg.trim() || await openPromptModal('🖥️ Execute Terminal Command', 'e.g. dir, ls -la, node -v');
+      if (userCmd && userCmd.trim()) {
+        addBubble('user', `/cmd ${userCmd.trim()}`);
         showTyping();
-        window.electronAPI.exec(userCmd).then(res => {
+        window.electronAPI.exec(userCmd.trim()).then(res => {
           removeTyping(); addBubble('ai', `**Terminal Output:**\n\`\`\`\n${res}\n\`\`\``);
         });
       }
       break;
     case '/joke':
-      addBubble('user', 'Tell me a short, funny programming joke!');
-      sendMessage(); 
+      if (IS_DEMO_MODE || (CURRENT_PROVIDER !== 'custom' && !API_KEY)) {
+        addBubble('user', '/joke');
+        await streamTextLikeChatGPT(generateDemoReply('tell me a joke'));
+      } else {
+        input.value = 'Tell me a short, funny programming joke!';
+        sendMessage();
+      }
       break;
     case '/help':
-      addBubble('ai', `**IP Vexa Master Commands:**\n- \`/clear\`: Wipe chat screen\n- \`/memory\`: View self-learned memory & user facts\n- \`/hacker\`: Toggle Hacker Persona Mode\n- \`/pomodoro\`: Start 25-min Focus Timer\n- \`/music\`: Spotify & Music Autopilot\n- \`/keys <shortcut>\`: Keyboard Autopilot\n- \`/export\`: Export chat thread to Markdown\n- \`/scan\`: Auto-index project directory\n- \`/search\`: Toggle Live Web Search\n- \`/mode\`: Open AI Provider Settings\n- \`/ip /cpu /ram\`: Cross-platform system health\n- \`/cmd\`: Execute OS terminal command\n- \`/joke\`: Humor routine\n- \`/help\`: Command menu`);
+      addBubble('ai', `**Vexa Master Commands:**\n- \`/clear\`: Wipe chat screen\n- \`/memory\`: View self-learned memory & user facts\n- \`/hacker\`: Toggle Hacker Persona Mode\n- \`/pomodoro\`: Start 25-min Focus Timer\n- \`/music\`: Spotify & Music Autopilot\n- \`/image <prompt>\`: Generate AI artwork (FLUX.1)\n- \`/export\`: Export chat thread to Markdown\n- \`/scan\`: Auto-index project directory\n- \`/search\`: Toggle Live Web Search\n- \`/mode\`: Open AI Provider Settings\n- \`/ip\`, \`/cpu\`, \`/ram\`: Cross-platform system health (Desktop)\n- \`/cmd <command>\`: Execute OS terminal command (Desktop)\n- \`/joke\`: Humor routine\n- \`/help\`: Command menu`);
       break;
     case '/hacker':
       toggleHackerMode();
@@ -1588,7 +2677,8 @@ async function execSlashCommand(cmd) {
       exportChatMarkdown();
       break;
     case '/image':
-      promptGenerateImage();
+      if (arg && arg.trim()) generateAIImage(arg.trim());
+      else promptGenerateImage();
       break;
   }
 }
@@ -1596,6 +2686,11 @@ async function execSlashCommand(cmd) {
 // ── LOCAL KNOWLEDGE ──
 async function scanFolder() {
   const label = document.getElementById('local-status');
+  if (!HAS_ELECTRON) {
+    label.textContent = 'Desktop app required';
+    addBubble('ai', '📂 **`Folders Check` / `/scan` requires the Vexa Electron desktop app.** Launch it with `npm start` inside `extracted_app/` to scan local folders.');
+    return;
+  }
   label.textContent = 'Selecting...';
   
   try {
@@ -1724,6 +2819,7 @@ async function callOpenAIStream(messages, onChunk) {
 
   const res = await fetch(endpoint, {
     method: 'POST',
+    signal: _activeAbortController ? _activeAbortController.signal : undefined,
     headers,
     body: JSON.stringify({
       model: model,
@@ -1778,28 +2874,80 @@ async function callOpenAIStream(messages, onChunk) {
 }
 
 async function sendMessage() {
-  if (isLoading) return;
+  if (isLoading) {
+    if (_activeAbortController) {
+      _activeAbortController.abort();
+      _activeAbortController = null;
+      showToast('Generation stopped', 'info');
+    }
+    return;
+  }
   const text = input.value.trim();
   if (!text && currentFiles.length === 0) return;
 
-  if (text.toLowerCase().startsWith('/image')) {
+  const knownSlashCmds = ['/clear','/scan','/search','/mode','/ip','/cpu','/ram','/cmd','/joke','/help','/hacker','/pomodoro','/music','/memory','/export','/image'];
+  if (text.startsWith('/')) {
+    const spaceIdx = text.indexOf(' ');
+    const cmdName = (spaceIdx === -1 ? text : text.slice(0, spaceIdx)).toLowerCase();
+    const cmdArg = spaceIdx === -1 ? '' : text.slice(spaceIdx + 1).trim();
+    if (knownSlashCmds.includes(cmdName)) {
+      input.value = ''; input.style.height = 'auto';
+      await execSlashCommand(cmdName, cmdArg);
+      return;
+    }
+  }
+
+  if (!API_KEY && CURRENT_PROVIDER !== 'custom') {
     input.value = ''; input.style.height = 'auto';
-    const promptQuery = text.slice(6).trim();
-    if (promptQuery) {
-      generateAIImage(promptQuery);
-    } else {
-      promptGenerateImage();
+    const displayUserText = text
+      ? (currentFiles.length ? `${text}\n\nAttached: ${currentFiles.map(f => f.name).join(', ')}` : text)
+      : `Attached: ${currentFiles.map(f => f.name).join(', ')}`;
+    let modelContent = text || 'Analyze the attached file(s) clearly and concisely.';
+    if (currentFiles.length > 0) {
+      currentFiles.forEach(f => {
+        if (f.isImage) modelContent += `\n\n[Image attached: ${f.name}]`;
+        else modelContent += `\n\n--- FILE: ${f.name} ---\n${f.textContent || ''}\n---`;
+      });
+      clearUpload();
+    }
+    addBubble('user', displayUserText);
+    autoLearnUserContext(text);
+    history.push({ role: 'user', content: displayUserText });
+    showTyping('Vexa is thinking…');
+    try {
+      const apiMsgs = history.slice(-10).map((m, idx, arr) =>
+        idx === arr.length - 1 ? { role: 'user', content: modelContent } : { role: m.role, content: m.content }
+      );
+      const proxyRes = await fetch(DEFAULT_AI_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'openai/gpt-oss-120b',
+          messages: [{ role: 'system', content: SYSTEM }, ...apiMsgs],
+          temperature: 0.5,
+          max_tokens: 1024
+        })
+      });
+      if (!proxyRes.ok) throw new Error(`Proxy ${proxyRes.status}`);
+      const data = await proxyRes.json();
+      const reply = data?.choices?.[0]?.message?.content?.trim();
+      if (!reply) throw new Error('Empty response');
+      removeTyping();
+      await streamTextLikeChatGPT(reply);
+    } catch (e) {
+      removeTyping();
+      addBubble('ai', `Error contacting AI service: ${e.message}. Please try again or set your own API key in **Settings**.`);
     }
     return;
   }
 
-  if (CURRENT_PROVIDER !== 'custom' && !API_KEY) {
-    openApiSetup();
-    return;
-  }
-
   isLoading = true;
-  document.getElementById('send-btn').disabled = true;
+  _activeAbortController = new AbortController();
+  const sendBtnEl = document.getElementById('send-btn');
+  sendBtnEl.disabled = false;
+  sendBtnEl.textContent = '■';
+  sendBtnEl.title = 'Stop generating';
+  sendBtnEl.classList.add('busy');
   input.value = ''; input.style.height = 'auto';
 
   // Create message object
@@ -1869,17 +3017,22 @@ async function sendMessage() {
   }
 
   isLoading = false;
-  document.getElementById('send-btn').disabled = false;
+  _activeAbortController = null;
+  const sendBtnDone = document.getElementById('send-btn');
+  sendBtnDone.disabled = false;
+  sendBtnDone.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
+  sendBtnDone.title = 'Send message';
+  sendBtnDone.classList.remove('busy');
   input.focus();
 }
 </script>
 
 <!-- Global API Setup Modal Overlay -->
-<div id="api-setup-overlay">
+<div id="api-setup-overlay" onclick="if(event.target===this) closeApiSetup()">
   <div id="api-setup">
     <button class="close-modal-btn" onclick="closeApiSetup()">✕</button>
-    <h2>🔑 AI Provider & API Setup</h2>
-    <p>Select your preferred AI provider and key to power IP Vexa.</p>
+    <h2>AI Provider & API Setup</h2>
+    <p>Select your preferred AI provider and key to power Vexa.</p>
     
     <select id="provider-select" onchange="toggleProviderHint()" style="width:100%; margin-bottom:12px; padding:10px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--text); font-family:inherit;">
       <option value="nvidia">NVIDIA NIM (Llama 3.1 8B/405B)</option>
@@ -1899,7 +3052,7 @@ async function sendMessage() {
     
     <input type="password" id="api-key-input" placeholder="Enter API key..." />
     
-    <button id="save-key-btn" onclick="saveApiKey()">Save & Connect ✦</button>
+    <button id="save-key-btn" onclick="saveApiKey()">Save & Connect</button>
 
     <p class="api-hint" id="api-link-hint">
       Get your API key →
@@ -1907,5 +3060,48 @@ async function sendMessage() {
     </p>
   </div>
 </div>
+
+<!-- In-App Prompt Modal (Electron-safe replacement for window.prompt) -->
+<div id="prompt-modal-overlay" onclick="if(event.target===this) cancelPromptModal()" style="display:none; position:fixed; inset:0; background:rgba(5,7,12,0.8); backdrop-filter:blur(10px); z-index:10001; align-items:center; justify-content:center; padding:20px;">
+  <div style="width:100%; max-width:420px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,0.7);">
+    <h3 id="prompt-modal-title" style="font-family:'Syne',sans-serif; font-size:16px; margin-bottom:12px; color:var(--text);">Input</h3>
+    <input type="text" id="prompt-modal-input" onkeydown="if(event.key==='Enter') submitPromptModal()" style="width:100%; padding:10px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--text); font-family:inherit; font-size:13px; outline:none; margin-bottom:14px;" />
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button onclick="cancelPromptModal()" style="padding:8px 16px; border-radius:10px; background:var(--surface2); border:1px solid var(--border); color:var(--muted); cursor:pointer; font-weight:600;">Cancel</button>
+      <button onclick="submitPromptModal()" style="padding:8px 18px; border-radius:10px; background:linear-gradient(135deg, var(--accent), var(--accent2)); border:none; color:white; cursor:pointer; font-weight:700;">Run ✦</button>
+    </div>
+  </div>
+</div>
+<!-- Spotlight Command Palette (Cmd+K / Ctrl+K) -->
+<div id="cmd-palette-overlay" onclick="if(event.target===this) closeCmdPalette()">
+  <div id="cmd-palette">
+    <input type="text" id="cp-search" placeholder="Search commands, themes, or actions…" oninput="filterCmdPalette(this.value)" />
+    <div id="cp-results"></div>
+  </div>
+</div>
+
+<!-- Drag & Drop File Overlay -->
+<div id="drag-overlay">
+  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+  <div>Drop to attach to Vexa</div>
+</div>
+
+<!-- Firebase Auth Modal (Sign In / Sign Up / Google) -->
+<div id="auth-modal-overlay" onclick="if(event.target===this) closeAuthModal()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.68); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); z-index:10002; align-items:center; justify-content:center; padding:20px;">
+  <div style="width:100%; max-width:390px; background:rgba(24,24,27,0.88); backdrop-filter:blur(36px); border:1px solid rgba(255,255,255,0.16); border-radius:24px; padding:28px 24px; box-shadow:0 30px 70px rgba(0,0,0,0.7), var(--specular); position:relative; text-align:center;">
+    <button id="auth-close-btn" class="close-modal-btn" onclick="closeAuthModal()" style="display:none;">✕</button>
+    <img src="./vexa-logo.png" alt="Vexa" style="width:44px; height:44px; border-radius:12px; margin-bottom:12px;" />
+    <h2 style="font-size:19px; font-weight:700; margin-bottom:6px; color:#fff;">Sign in to Vexa</h2>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:18px;">Sync your chats & memory securely across devices.</p>
+    <input type="email" id="auth-email" placeholder="Email address" style="width:100%; padding:11px 14px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:12px; color:#fff; font-size:13px; margin-bottom:10px; outline:none;" />
+    <input type="password" id="auth-password" placeholder="Password" style="width:100%; padding:11px 14px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:12px; color:#fff; font-size:13px; margin-bottom:14px; outline:none;" />
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button onclick="authEmailAction(false)" style="flex:1; padding:10px; border-radius:999px; border:none; background:#fff; color:#09090b; font-weight:600; font-size:13px; cursor:pointer;">Sign In</button>
+      <button onclick="authEmailAction(true)" style="flex:1; padding:10px; border-radius:999px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#fff; font-weight:600; font-size:13px; cursor:pointer;">Sign Up</button>
+    </div>
+    <button onclick="authGoogleSignIn()" style="width:100%; padding:10px; border-radius:999px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.05); color:#fff; font-weight:500; font-size:13px; cursor:pointer;">Continue with Google</button>
+  </div>
+</div>
+
 </body>
 </html>
