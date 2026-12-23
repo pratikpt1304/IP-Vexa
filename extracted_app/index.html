@@ -2562,26 +2562,47 @@ window.runCanvasCode = async () => {
   prevEl.style.display = 'none';
   outEl.style.display = 'block';
 
-  // Instant in-browser JavaScript runner
+  // Instant sandboxed in-browser JavaScript runner (CSP-safe, no unsafe-eval)
   if (lang === 'javascript') {
+    if (statusEl) statusEl.textContent = 'Running…';
+    outEl.style.color = '#e4e4e7';
+    outEl.textContent = '';
     const logs = [];
-    const fakeConsole = {
-      log: (...a) => logs.push(a.map(x => typeof x === 'object' ? JSON.stringify(x, null, 2) : String(x)).join(' ')),
-      error: (...a) => logs.push('ERROR: ' + a.join(' ')),
-      warn: (...a) => logs.push('WARN: ' + a.join(' '))
+    const onMsg = (ev) => {
+      if (!ev.data || ev.data.__vexaJs !== true) return;
+      if (ev.data.type === 'log') logs.push(ev.data.text);
+      if (ev.data.type === 'error') {
+        logs.push('ERROR: ' + ev.data.text);
+        outEl.style.color = '#ff6961';
+      }
+      if (ev.data.type === 'done') {
+        window.removeEventListener('message', onMsg);
+        outEl.textContent = logs.length ? logs.join('\n') : '(Executed with no output)';
+        if (statusEl) statusEl.textContent = ev.data.hasErr ? 'Error' : 'Done';
+      }
     };
-    try {
-      const fn = new Function('console', code);
-      const ret = fn(fakeConsole);
-      if (ret !== undefined) logs.push(String(ret));
-      outEl.style.color = '#e4e4e7';
-      outEl.textContent = logs.length ? logs.join('\n') : '(Executed with no output)';
-      if (statusEl) statusEl.textContent = 'Done (local)';
-    } catch (e) {
-      outEl.style.color = '#ff6961';
-      outEl.textContent = e.stack || e.message;
-      if (statusEl) statusEl.textContent = 'Error';
-    }
+    window.addEventListener('message', onMsg);
+    const runner = document.createElement('iframe');
+    runner.setAttribute('sandbox', 'allow-scripts');
+    runner.style.display = 'none';
+    const safeCode = code.replace(/<\/script/gi, '<\\/script');
+    runner.srcdoc = `<script>
+      const send = (type, text, hasErr) => parent.postMessage({ __vexaJs: true, type, text, hasErr }, '*');
+      const fmt = a => a.map(x => { try { return typeof x === 'object' ? JSON.stringify(x, null, 2) : String(x); } catch { return String(x); } }).join(' ');
+      console.log = (...a) => send('log', fmt(a));
+      console.warn = (...a) => send('log', 'WARN: ' + fmt(a));
+      console.error = (...a) => send('error', fmt(a));
+      let hasErr = false;
+      try {
+        ${safeCode}
+      } catch (e) {
+        hasErr = true;
+        send('error', e.message || String(e));
+      }
+      send('done', '', hasErr);
+    <\/script>`;
+    document.body.appendChild(runner);
+    setTimeout(() => runner.remove(), 2000);
     return;
   }
 
