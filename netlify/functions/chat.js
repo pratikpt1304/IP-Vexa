@@ -48,23 +48,41 @@ exports.handler = async (event) => {
         }
       });
 
-      const gemRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts }],
-            generationConfig: { maxOutputTokens: 1024, temperature: 0.4, thinkingConfig: { thinkingBudget: 0 } }
-          })
+      const visionModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
+      let gemData = null;
+      let lastErr = 'All Vision models busy. Please retry in a moment.';
+      for (const modelName of visionModels) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          const gemRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            {
+              method: 'POST',
+              signal: ctrl.signal,
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts }],
+                generationConfig: { maxOutputTokens: 1024, temperature: 0.4 }
+              })
+            }
+          );
+          clearTimeout(timer);
+          const json = await gemRes.json();
+          if (gemRes.ok && json?.candidates?.[0]?.content?.parts?.length) {
+            gemData = json;
+            break;
+          }
+          lastErr = json?.error?.message || `${modelName} returned ${gemRes.status}`;
+        } catch (err) {
+          lastErr = `${modelName} timeout`;
         }
-      );
-      const gemData = await gemRes.json();
-      if (!gemRes.ok) {
+      }
+      if (!gemData) {
         return {
-          statusCode: gemRes.status,
+          statusCode: 503,
           headers: { ...headers, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ error: gemData.error?.message || 'Gemini Vision API error' })
+          body: JSON.stringify({ error: lastErr })
         };
       }
       const reply = gemData?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim()
