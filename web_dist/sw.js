@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vexa-pwa-v3';
+const CACHE_NAME = 'vexa-pwa-v4';
 const SHELL_ASSETS = ['/', '/app.html', '/manifest.json', '/vexa-logo.png'];
 
 self.addEventListener('install', (event) => {
