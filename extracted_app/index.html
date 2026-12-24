@@ -1597,9 +1597,14 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 h2{font-size:20px;margin:0 0 8px;letter-spacing:-0.02em;}
 p{font-size:13px;color:rgba(255,255,255,0.58);margin:0 0 22px;max-width:340px;line-height:1.5;}
 .links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:380px;}
-a{color:#fff;text-decoration:none;font-size:12.5px;font-weight:500;padding:8px 15px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);}
+a{color:#fff;text-decoration:none;font-size:12.5px;font-weight:500;padding:8px 15px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);cursor:pointer;}
 a:hover{background:rgba(255,255,255,0.16);}
-</style></head><body><h2>Kio Browser</h2><p>Type any URL or search query in the bar above, or jump to a quick link below.</p><div class="links"><a href="https://developer.mozilla.org" target="_blank">MDN Docs</a><a href="https://github.com" target="_blank">GitHub</a><a href="https://stackoverflow.com" target="_blank">Stack Overflow</a><a href="https://www.wikipedia.org" target="_blank">Wikipedia</a></div></body></html>`;
+</style></head><body><h2>Kio Browser</h2><p>Type any URL or search query in the bar above, or jump to a quick link below.</p><div class="links">
+<a href="#" onclick="parent.postMessage({type:'kio-browse',url:'https://developer.mozilla.org'},'*');return false;">MDN Docs</a>
+<a href="#" onclick="parent.postMessage({type:'kio-browse',url:'https://github.com'},'*');return false;">GitHub</a>
+<a href="#" onclick="parent.postMessage({type:'kio-browse',url:'https://stackoverflow.com'},'*');return false;">Stack Overflow</a>
+<a href="#" onclick="parent.postMessage({type:'kio-browse',url:'https://www.wikipedia.org'},'*');return false;">Wikipedia</a>
+</div></body></html>`;
 function kbNormalizeUrl(raw) {
   const s = String(raw || '').trim();
   if (!s) return '';
@@ -1725,6 +1730,20 @@ async function kbAskAboutPage() {
   inp.focus();
   showToast('URL added to chat — press Enter to ask Kio', 'info');
 }
+
+// Route all Kio Browser start-page links & chat links into built-in Kio Browser
+window.addEventListener('message', (e) => {
+  if (e?.data?.type === 'kio-browse' && e.data.url) kbNavigate(e.data.url);
+});
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('#chat a[href], .web-source-chip[href]');
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  if (/^https?:\/\//i.test(href)) {
+    e.preventDefault();
+    kbNavigate(href);
+  }
+});
 
 // ── TWO-WAY VOICE (TTS READ ALOUD) ──
 let _speakingBtn = null;
