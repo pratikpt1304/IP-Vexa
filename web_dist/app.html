@@ -3854,20 +3854,37 @@ async function sendMessage() {
       const memoryBlock = memoryStore.length > 0
         ? `\n\nKnown facts about this user (use naturally when relevant, never recite robotically):\n- ${memoryStore.slice(-15).join('\n- ')}`
         : '';
-      const proxyRes = await fetch(getActiveProxyUrl(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'openai/gpt-oss-120b',
-          messages: [{ role: 'system', content: SYSTEM + getActiveModePrompt() + memoryBlock }, ...apiMsgs],
-          images: imagePayloads,
-          webSearch: isWebOn,
-          temperature: 0.7,
-          max_tokens: 768
-        })
-      });
-      if (!proxyRes.ok) throw new Error(`Proxy ${proxyRes.status}`);
-      const data = await proxyRes.json();
+      const candidateModels = imagePayloads.length
+        ? ['openai/gpt-oss-120b']
+        : ['openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'qwen/qwen3-32b'];
+      let data = null;
+      let lastStatus = 0;
+      for (const mName of candidateModels) {
+        const proxyRes = await fetch(getActiveProxyUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: mName,
+            messages: [{ role: 'system', content: SYSTEM + getActiveModePrompt() + memoryBlock }, ...apiMsgs],
+            images: imagePayloads,
+            webSearch: isWebOn,
+            temperature: 0.7,
+            max_tokens: 768
+          })
+        });
+        lastStatus = proxyRes.status;
+        if (proxyRes.ok) {
+          data = await proxyRes.json();
+          break;
+        }
+        // Only try fallback model on temporary rate limit / server busy
+        if (proxyRes.status !== 429 && proxyRes.status < 500) break;
+      }
+      if (!data) {
+        throw new Error(lastStatus === 429
+          ? 'Rate limit reached (429) — please wait a few seconds and try again'
+          : `Proxy ${lastStatus}`);
+      }
       const reply = data?.choices?.[0]?.message?.content?.trim();
       if (!reply) throw new Error('Empty response');
       removeTyping();
