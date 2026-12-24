@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Kio"/>
 <link rel="manifest" href="/manifest.json"/>
 <link rel="apple-touch-icon" href="/vexa-logo.png?v=7"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://api.deepseek.com https://api.groq.com https://openrouter.ai https://vexa-chat-mmn1.netlify.app https://*.workers.dev https://wandbox.org https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com http://localhost:11434 http://127.0.0.1:11434 http://localhost:* http://127.0.0.1:* https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data: https://image.pollinations.ai https://*.pollinations.ai https://lh3.googleusercontent.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://api.deepseek.com https://api.groq.com https://openrouter.ai https://vexa-chat-mmn1.netlify.app https://*.workers.dev https://wandbox.org https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com http://localhost:11434 http://127.0.0.1:11434 http://localhost:* http://127.0.0.1:* https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; frame-src 'self' https: https://*.firebaseapp.com https://accounts.google.com; img-src 'self' data: https://image.pollinations.ai https://*.pollinations.ai https://lh3.googleusercontent.com;">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -552,6 +552,62 @@
     max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .web-source-chip:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+  /* ── BUILT-IN KIO BROWSER PANEL ── */
+  #kio-browser-panel {
+    display: none;
+    flex-direction: column;
+    width: 48%;
+    min-width: 340px;
+    max-width: 780px;
+    height: 100%;
+    border-left: 1px solid rgba(255,255,255,0.1);
+    background: rgba(12,12,15,0.94);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    z-index: 30;
+    flex-shrink: 0;
+  }
+  #kio-browser-panel.open { display: flex; }
+  .kb-bar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: rgba(18,18,22,0.85);
+  }
+  .kb-btn {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: background 0.15s ease;
+  }
+  .kb-btn:hover { background: rgba(255,255,255,0.14); }
+  .kb-url {
+    flex: 1; min-width: 0; height: 28px; padding: 0 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text); font-size: 12px; font-family: inherit; outline: none;
+  }
+  .kb-url:focus { border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.1); }
+  .kb-ask-btn {
+    height: 28px; padding: 0 11px; border-radius: 999px;
+    background: #f4f4f5; color: #09090b; border: none;
+    font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .kb-ask-btn:hover { opacity: 0.9; }
+  .kb-frame-wrap { flex: 1; min-height: 0; position: relative; background: #fff; }
+  .kb-frame-wrap webview, .kb-frame-wrap iframe {
+    width: 100%; height: 100%; border: none; display: block;
+  }
+  .kb-note {
+    font-size: 10.5px; color: var(--muted); padding: 5px 10px;
+    background: rgba(14,14,18,0.9); border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  @media (max-width: 900px) {
+    #kio-browser-panel {
+      position: absolute; inset: 0; width: 100%; max-width: none; min-width: 0; z-index: 90;
+    }
+  }
 
   /* ── WELCOME ── */
   .welcome {
@@ -1139,6 +1195,9 @@
         <span class="slider"></span>
       </label>
     </div>
+    <button class="icon-btn" onclick="toggleKioBrowser()" title="Open Kio Browser">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    </button>
     <button class="icon-btn" onclick="openCmdPalette()" title="Command Palette (Ctrl+K)">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     </button>
@@ -1244,6 +1303,32 @@
       </div>
       <pre id="canvas-output" style="flex:1; margin:0; padding:12px 14px; overflow:auto; font-family:ui-monospace,'SF Mono','Fira Code',monospace; font-size:12px; color:#e4e4e7; white-space:pre-wrap; word-break:break-word; line-height:1.55;">Click Run to compile and execute code.</pre>
       <iframe id="canvas-preview" sandbox="allow-scripts" style="display:none; flex:1; width:100%; border:none; background:#fff;"></iframe>
+    </div>
+  </div>
+
+  <!-- Built-in Kio Browser Side Panel (Full Chromium webview in Electron Desktop, sandboxed preview on Web/PWA) -->
+  <div id="kio-browser-panel">
+    <div class="kb-bar">
+      <button class="kb-btn" onclick="kbBack()" title="Back">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="kb-btn" onclick="kbForward()" title="Forward">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="kb-btn" onclick="kbReload()" title="Reload">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+      <input type="text" id="kb-url-input" class="kb-url" placeholder="Enter URL or search Google..." onkeydown="if(event.key==='Enter') kbNavigate(this.value)" />
+      <button class="kb-ask-btn" onclick="kbAskAboutPage()" title="Read this page and ask Kio">Ask Kio</button>
+      <button class="kb-btn" onclick="kbOpenExternal()" title="Open in browser tab">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </button>
+      <button class="kb-btn" onclick="toggleKioBrowser(false)" title="Close Browser">✕</button>
+    </div>
+    <div class="kb-frame-wrap" id="kb-frame-wrap"></div>
+    <div class="kb-note">
+      <span id="kb-status">Ready</span>
+      <span id="kb-mode-badge">Kio Browser</span>
     </div>
   </div>
 </div>
@@ -1489,6 +1574,112 @@ const KIO_MODES = {
 function getActiveModePrompt() {
   const mode = localStorage.getItem('kio_mode') || 'balanced';
   return (KIO_MODES[mode] || KIO_MODES.balanced).prompt;
+}
+
+// ── BUILT-IN KIO BROWSER ──
+let _kbEl = null;
+let _kbCurrentUrl = 'https://en.wikipedia.org';
+function kbNormalizeUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return 'https://en.wikipedia.org';
+  if (/^https?:\/\//i.test(s)) return s;
+  if (/^[\w-]+(\.[\w-]+)+([/?#].*)?$/.test(s)) return 'https://' + s;
+  return 'https://www.google.com/search?q=' + encodeURIComponent(s);
+}
+function ensureKbElement() {
+  if (_kbEl) return _kbEl;
+  const wrap = document.getElementById('kb-frame-wrap');
+  const badge = document.getElementById('kb-mode-badge');
+  if (!wrap) return null;
+  if (typeof HAS_ELECTRON !== 'undefined' && HAS_ELECTRON) {
+    const wv = document.createElement('webview');
+    wv.setAttribute('allowpopups', '');
+    wv.addEventListener('did-start-loading', () => {
+      const st = document.getElementById('kb-status'); if (st) st.textContent = 'Loading…';
+    });
+    wv.addEventListener('did-stop-loading', () => {
+      const st = document.getElementById('kb-status'); if (st) st.textContent = 'Loaded';
+      try {
+        const u = wv.getURL();
+        _kbCurrentUrl = u;
+        const inp = document.getElementById('kb-url-input'); if (inp) inp.value = u;
+      } catch (e) {}
+    });
+    wv.addEventListener('did-navigate', (e) => {
+      _kbCurrentUrl = e.url;
+      const inp = document.getElementById('kb-url-input'); if (inp) inp.value = e.url;
+    });
+    wv.src = _kbCurrentUrl;
+    wrap.appendChild(wv);
+    _kbEl = wv;
+    if (badge) badge.textContent = 'Desktop Chromium Engine';
+  } else {
+    const fr = document.createElement('iframe');
+    fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+    fr.src = _kbCurrentUrl;
+    wrap.appendChild(fr);
+    _kbEl = fr;
+    if (badge) badge.textContent = 'Web Preview (some sites block embedding)';
+  }
+  const inp = document.getElementById('kb-url-input');
+  if (inp) inp.value = _kbCurrentUrl;
+  return _kbEl;
+}
+function toggleKioBrowser(forceOpen) {
+  const panel = document.getElementById('kio-browser-panel');
+  if (!panel) return;
+  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
+  panel.classList.toggle('open', shouldOpen);
+  if (shouldOpen) {
+    ensureKbElement();
+    const canvas = document.getElementById('canvas-panel');
+    if (canvas && canvas.classList.contains('open')) closeCanvas();
+  }
+}
+function kbNavigate(rawUrl) {
+  const url = kbNormalizeUrl(rawUrl);
+  _kbCurrentUrl = url;
+  const panel = document.getElementById('kio-browser-panel');
+  if (panel && !panel.classList.contains('open')) panel.classList.add('open');
+  const el = ensureKbElement();
+  if (!el) return;
+  const inp = document.getElementById('kb-url-input');
+  if (inp) inp.value = url;
+  el.src = url;
+  const st = document.getElementById('kb-status');
+  if (st) st.textContent = 'Opening…';
+}
+function kbBack() {
+  if (_kbEl && typeof _kbEl.goBack === 'function' && _kbEl.canGoBack()) _kbEl.goBack();
+}
+function kbForward() {
+  if (_kbEl && typeof _kbEl.goForward === 'function' && _kbEl.canGoForward()) _kbEl.goForward();
+}
+function kbReload() {
+  if (!_kbEl) return;
+  if (typeof _kbEl.reload === 'function') _kbEl.reload();
+  else _kbEl.src = _kbCurrentUrl;
+}
+function kbOpenExternal() {
+  window.open(_kbCurrentUrl, '_blank', 'noopener,noreferrer');
+}
+async function kbAskAboutPage() {
+  const inp = document.getElementById('user-input');
+  if (!inp) return;
+  if (_kbEl && typeof _kbEl.executeJavaScript === 'function') {
+    try {
+      showToast('Reading page content…', 'info');
+      const title = await _kbEl.executeJavaScript('document.title');
+      const text = await _kbEl.executeJavaScript('(document.body && document.body.innerText || "").slice(0, 8000)');
+      inp.value = `Summarize and explain this webpage ("${title}" — ${_kbCurrentUrl}):\n\n${text}`;
+      inp.focus();
+      showToast('Page loaded into chat — press Enter to send', 'success');
+      return;
+    } catch (e) {}
+  }
+  inp.value = `Summarize key info about this page: ${_kbCurrentUrl}`;
+  inp.focus();
+  showToast('URL added to chat — press Enter to ask Kio', 'info');
 }
 
 // ── TWO-WAY VOICE (TTS READ ALOUD) ──
@@ -3111,6 +3302,7 @@ function clearUpload() {
 
 // ── SLASH COMMANDS ──
 const COMMANDS = [
+  { cmd: '/browse', desc: 'Open built-in Kio Browser (/browse url)' },
   { cmd: '/clear', desc: 'Clear chat history & cache' },
   { cmd: '/image', desc: 'Generate AI image from text prompt' },
   { cmd: '/scan', desc: 'Index project directory' },
@@ -3159,6 +3351,11 @@ async function execSlashCommand(cmd, arg = '') {
   const isWin = navigator.platform.toLowerCase().includes('win');
   
   switch(cmd) {
+    case '/browse':
+    case '/browser':
+      if (arg) kbNavigate(arg);
+      else toggleKioBrowser(true);
+      break;
     case '/clear':
       history = [];
       localStorage.removeItem('vexa_chat_history');
