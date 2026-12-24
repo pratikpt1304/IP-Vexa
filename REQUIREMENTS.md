@@ -1,6 +1,6 @@
-# 📋 Vexa Requirements & 1-Click Dependency Installer
+# 📋 Kio Requirements & 1-Click Dependency Installer
 
-This document lists all system requirements, software prerequisites, and 1-click commands to install dependencies for **Vexa**.
+This document lists all system requirements, software prerequisites, and 1-click commands to install dependencies for **Kio**.
 
 ---
 
@@ -44,7 +44,7 @@ cd extracted_app
 # 2. Install all required npm packages & Electron engine
 npm install
 
-# 3. Launch Vexa Desktop App
+# 3. Launch Kio Desktop App
 npm start
 ```
 
@@ -63,6 +63,6 @@ npm start
 
 <div align="center">
 
-**Vexa — Built with ✦ for the AI Community**
+**Kio — Built with ✦ for the AI Community**
 
 </div>

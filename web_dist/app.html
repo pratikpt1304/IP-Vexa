@@ -1721,7 +1721,7 @@ async function streamTextLikeChatGPT(fullText) {
     sendBtn.classList.add('busy');
   }
 
-  showTyping('Vexa is thinking…');
+  showTyping('Kio is thinking…');
   await new Promise(r => setTimeout(r, 420));
   if (cancelled) {
     removeTyping();
@@ -1981,10 +1981,10 @@ function updateStatusUI() {
 
 function showMemoryModal() {
   if (memoryStore.length === 0) {
-    addBubble('ai', '🧠 **Self-Learning Memory Store:**\nNo custom facts learned yet. Tell VEXA AI your name, tech preferences, or project goals, and VEXA AI will remember them automatically across sessions!');
+    addBubble('ai', '🧠 **Self-Learning Memory Store:**\nNo custom facts learned yet. Tell Kio your name, tech preferences, or project goals, and Kio will remember them automatically across sessions!');
   } else {
     const list = memoryStore.map((m, i) => `${i + 1}. ${m}`).join('\n');
-    addBubble('ai', `🧠 **VEXA AI Self-Learned Memory Store (${memoryStore.length} Facts):**\n\n${list}\n\n*VEXA AI uses this memory automatically to personalize all answers.*`);
+    addBubble('ai', `🧠 **Kio Memory Store: (${memoryStore.length} Facts):**\n\n${list}\n\n*Kio uses this memory automatically to personalize all answers.*`);
   }
 }
 
@@ -2168,9 +2168,9 @@ function exportChatMarkdown() {
     showToast('No chat history to export yet', 'info');
     return;
   }
-  let md = `# VEXA AI Chat Export ✦\n\nDate: ${new Date().toLocaleString()}\n\n---\n\n`;
+  let md = `# Kio Chat Export\n\nDate: ${new Date().toLocaleString()}\n\n---\n\n`;
   history.forEach(m => {
-    md += `### ${m.role === 'user' ? '👤 User' : '✦ VEXA AI'}\n${m.content}\n\n---\n\n`;
+    md += `### ${m.role === 'user' ? '👤 User' : '✦ Kio'}\n${m.content}\n\n---\n\n`;
   });
   
   const filename = `vexa_chat_${Date.now()}.md`;
@@ -2266,7 +2266,7 @@ function showWelcome() {
     welcomeEl.id = 'welcome';
     welcomeEl.innerHTML = `
       <div class="welcome-orb" style="padding:0; overflow:hidden; background:none; border:none;"><img src="./vexa-logo.png" alt="Vexa Logo" style="width:100%; height:100%; object-fit:cover; display:block;" /></div>
-      <div class="welcome-title">Vexa</div>
+      <div class="welcome-title">Kio</div>
       <div class="welcome-sub">Your private AI workspace, ready when you are.</div>
       <div class="chips">
         <div class="chip" onclick="useChip(this)">Tell me a tech joke</div>
@@ -2442,7 +2442,7 @@ function addBubble(role, text, silent = false) {
       bub.innerHTML = `
         <div class="thinking-block">
           <div class="thinking-summary" onclick="this.parentElement.classList.toggle('open')">
-            <span>🧠</span> VEXA Thinking Process...
+            <span>🧠</span> Kio Thinking Process...
           </div>
           <div class="thinking-content">${thought}</div>
         </div>
@@ -2538,7 +2538,7 @@ function updateBubbleText(bub, text) {
     bub.innerHTML = `
       <div class="thinking-block open">
         <div class="thinking-summary" onclick="this.parentElement.classList.toggle('open')">
-          <span>🧠</span> VEXA Thinking Process...
+          <span>🧠</span> Kio Thinking Process...
         </div>
         <div class="thinking-content">${thought}</div>
       </div>
@@ -2914,7 +2914,7 @@ async function execSlashCommand(cmd, arg = '') {
     case '/ip':
       addBubble('user', '/ip');
       if (!HAS_ELECTRON) {
-        addBubble('ai', '🖥️ **`/ip` requires the Vexa Electron desktop app.** Open via `npm start` inside `extracted_app/` to run real system diagnostics.');
+        addBubble('ai', '🖥️ **`/ip` requires the Kio Electron desktop app.** Open via `npm start` inside `extracted_app/` to run real system diagnostics.');
         break;
       }
       showTyping();
@@ -2926,7 +2926,7 @@ async function execSlashCommand(cmd, arg = '') {
     case '/cpu':
       addBubble('user', '/cpu');
       if (!HAS_ELECTRON) {
-        addBubble('ai', '🖥️ **`/cpu` requires the Vexa Electron desktop app.** Open via `npm start` inside `extracted_app/` to inspect real CPU load.');
+        addBubble('ai', '🖥️ **`/cpu` requires the Kio Electron desktop app.** Open via `npm start` inside `extracted_app/` to inspect real CPU load.');
         break;
       }
       showTyping();
@@ -2940,7 +2940,7 @@ async function execSlashCommand(cmd, arg = '') {
     case '/ram':
       addBubble('user', '/ram');
       if (!HAS_ELECTRON) {
-        addBubble('ai', '🖥️ **`/ram` requires the Vexa Electron desktop app.** Open via `npm start` inside `extracted_app/` to inspect real RAM usage.');
+        addBubble('ai', '🖥️ **`/ram` requires the Kio Electron desktop app.** Open via `npm start` inside `extracted_app/` to inspect real RAM usage.');
         break;
       }
       showTyping();
@@ -2954,7 +2954,7 @@ async function execSlashCommand(cmd, arg = '') {
     case '/cmd':
       if (!HAS_ELECTRON) {
         addBubble('user', arg ? `/cmd ${arg}` : '/cmd');
-        addBubble('ai', '🖥️ **`/cmd` requires the Vexa Electron desktop app.** Shell execution is disabled in the browser for safety.');
+        addBubble('ai', '🖥️ **`/cmd` requires the Kio Electron desktop app.** Shell execution is disabled in the browser for safety.');
         break;
       }
       const userCmd = arg.trim() || await openPromptModal('🖥️ Execute Terminal Command', 'e.g. dir, ls -la, node -v');
@@ -2976,7 +2976,7 @@ async function execSlashCommand(cmd, arg = '') {
       }
       break;
     case '/help':
-      addBubble('ai', `**Vexa Master Commands:**\n- \`/clear\`: Wipe chat screen\n- \`/memory\`: View self-learned memory & user facts\n- \`/hacker\`: Toggle Hacker Persona Mode\n- \`/pomodoro\`: Start 25-min Focus Timer\n- \`/music\`: Spotify & Music Autopilot\n- \`/image <prompt>\`: Generate AI artwork (FLUX.1)\n- \`/export\`: Export chat thread to Markdown\n- \`/scan\`: Auto-index project directory\n- \`/search\`: Toggle Live Web Search\n- \`/mode\`: Open AI Provider Settings\n- \`/ip\`, \`/cpu\`, \`/ram\`: Cross-platform system health (Desktop)\n- \`/cmd <command>\`: Execute OS terminal command (Desktop)\n- \`/joke\`: Humor routine\n- \`/help\`: Command menu`);
+      addBubble('ai', `**Kio Master Commands:**\n- \`/clear\`: Wipe chat screen\n- \`/memory\`: View self-learned memory & user facts\n- \`/hacker\`: Toggle Hacker Persona Mode\n- \`/pomodoro\`: Start 25-min Focus Timer\n- \`/music\`: Spotify & Music Autopilot\n- \`/image <prompt>\`: Generate AI artwork (FLUX.1)\n- \`/export\`: Export chat thread to Markdown\n- \`/scan\`: Auto-index project directory\n- \`/search\`: Toggle Live Web Search\n- \`/mode\`: Open AI Provider Settings\n- \`/ip\`, \`/cpu\`, \`/ram\`: Cross-platform system health (Desktop)\n- \`/cmd <command>\`: Execute OS terminal command (Desktop)\n- \`/joke\`: Humor routine\n- \`/help\`: Command menu`);
       break;
     case '/hacker':
       toggleHackerMode();
@@ -3005,7 +3005,7 @@ async function scanFolder() {
   const label = document.getElementById('local-status');
   if (!HAS_ELECTRON) {
     label.textContent = 'Desktop app required';
-    addBubble('ai', '📂 **`Folders Check` / `/scan` requires the Vexa Electron desktop app.** Launch it with `npm start` inside `extracted_app/` to scan local folders.');
+    addBubble('ai', '📂 **`Folders Check` / `/scan` requires the Kio Electron desktop app.** Launch it with `npm start` inside `extracted_app/` to scan local folders.');
     return;
   }
   label.textContent = 'Selecting...';
@@ -3020,15 +3020,15 @@ async function scanFolder() {
     localKnowledge = { folder: result.path, files: result.files };
     label.textContent = `Indexed ${result.files.length} files`;
     
-    // Mission 3: Automatic Folder Intelligence (VEXA_SUMMARY.md)
-    const reportPath = result.path + '/VEXA_SUMMARY.md';
+    // Mission 3: Automatic Folder Intelligence (KIO_SUMMARY.md)
+    const reportPath = result.path + '/KIO_SUMMARY.md';
     const structure = result.files.slice(0, 30).join('\n- ');
     const summaryContent = `# VEXA AI Directory Intelligence ✦✨\n\n**Project Analysis Report**\n\nSuccessfully scanned and indexed project folder: \`${result.path}\`.\n\n### Directory Insights:\nTotal Files Detected: **${result.files.length}**\n\n#### Key Structure (Preview):\n- ${structure}\n${result.files.length > 30 ? '\n... and ' + (result.files.length - 30) + ' more files.' : ''}\n\n### Summary:\nThis project contains ${result.files.length} assets cataloged by VEXA AI. You may now query VEXA AI for code analysis, system automation, or specific file insights.\n\n---\n*VEXA AI Open-Source Neural Assistant Engine*`;
 
     await window.electronAPI.writeFile(reportPath, summaryContent);
 
     const structurePreview = result.files.slice(0, 15).join('\n- ');
-    addBubble('ai', `**[Directory Analysis Complete]** 📂✨\n\nFolder scanned successfully! Created a **\`VEXA_SUMMARY.md\`** file in the project folder.\n\n**Files Preview:**\n- ${structurePreview}\n${result.files.length > 15 ? '... and ' + (result.files.length - 15) + ' more files.' : ''}\n\nWhat would you like to analyze or build next? 🚀`);
+    addBubble('ai', `**[Directory Analysis Complete]** 📂✨\n\nFolder scanned successfully! Created a **\`KIO_SUMMARY.md\`** file in the project folder.\n\n**Files Preview:**\n- ${structurePreview}\n${result.files.length > 15 ? '... and ' + (result.files.length - 15) + ' more files.' : ''}\n\nWhat would you like to analyze or build next? 🚀`);
   } catch (err) {
     label.textContent = 'Scan failed';
     console.error(err);
@@ -3372,7 +3372,7 @@ async function sendMessage() {
   <div id="api-setup">
     <button class="close-modal-btn" onclick="closeApiSetup()">✕</button>
     <h2>AI Provider & API Setup</h2>
-    <p>Select your preferred AI provider and key to power Vexa.</p>
+    <p>Select your preferred AI provider and key to power Kio.</p>
     
     <select id="provider-select" onchange="toggleProviderHint()" style="width:100%; margin-bottom:12px; padding:10px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--text); font-family:inherit;">
       <option value="nvidia">NVIDIA NIM (Llama 3.1 8B/405B)</option>

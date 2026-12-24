@@ -34,7 +34,7 @@
 - **File Attachments & Drag-and-Drop** — Attach documents or code files directly into chat for analysis.
 - **Code & Artifact Canvas** — Syntax highlighting (`highlight.js`), LaTeX math (`KaTeX`), diagrams (`Mermaid`), and a slide-out Canvas panel.
 - **Command Palette (`Ctrl+K` / `Cmd+K`)** — Search and trigger any command, export, or settings action instantly.
-- **Desktop Companion (Electron)** — Scan local project folders (`VEXA_SUMMARY.md`), inspect CPU/RAM/IP health, and run shell commands natively on Windows/Linux/macOS.
+- **Desktop Companion (Electron)** — Scan local project folders (`KIO_SUMMARY.md`), inspect CPU/RAM/IP health, and run shell commands natively on Windows/Linux/macOS.
 
 ---
 
@@ -53,7 +53,7 @@
 | `/music` | Web + Desktop | Launch Spotify search via in-app prompt |
 | `/hacker` | Web + Desktop | Toggle hacker persona mode |
 | `/help` | Web + Desktop | Display the full command reference |
-| `/scan` | Desktop (Electron) | Index a local folder and generate `VEXA_SUMMARY.md` |
+| `/scan` | Desktop (Electron) | Index a local folder and generate `KIO_SUMMARY.md` |
 | `/cpu` / `/ram` / `/ip` | Desktop (Electron) | View live CPU, memory, and network diagnostics |
 | `/cmd <command>` | Desktop (Electron) | Execute an OS terminal command |
 

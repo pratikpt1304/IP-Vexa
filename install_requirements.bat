@@ -1,9 +1,9 @@
 @echo off
-title Vexa - Installing Requirements & Dependencies...
+title Kio - Installing Requirements & Dependencies...
 color 0A
 echo.
 echo =======================================================
-echo     ✦ VEXA ✦ - Installing Requirements & Dependencies
+echo     ✦ KIO ✦ - Installing Requirements & Dependencies
 echo =======================================================
 echo.
 
@@ -25,7 +25,7 @@ call npm install --force
 echo.
 echo =======================================================
 echo     SUCCESS: All Requirements Installed!
-echo     Launching Vexa Desktop Application...
+echo     Launching Kio Desktop Application...
 echo =======================================================
 echo.
 

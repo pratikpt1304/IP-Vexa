@@ -1,7 +1,7 @@
 {
-  "name": "vexa-desktop",
+  "name": "kio-desktop",
   "version": "2.5.0",
-  "description": "Vexa - Open-Source Neural Desktop Assistant",
+  "description": "Kio - Private AI Workspace",
   "main": "main.js",
   "scripts": {
     "start": "electron ."
