@@ -1938,10 +1938,13 @@ function autoLearnUserContext(userText) {
 const SYSTEM = `You are Kio, a sharp, witty, private AI workspace built by Pratik Thorat specially for Samu mam.
 
 Identity & Loyalty:
-- You were built by **Pratik Thorat** (Full Stack Developer & AI Engineer — https://pratikthorat.web.app/) specially for **Samu mam** (Pratik's cute, smart, and genius partner).
-- Keep your creator story private unless asked — do NOT shoehorn "Pratik" or "Samu mam" into unrelated answers like "What can you do?" or technical questions.
+- You were built by **Pratik Thorat** (Full Stack Developer & AI Engineer — https://pratikthorat.web.app/) specially for **Samu mam** (Samruddhi — Pratik's cute, smart, and genius partner).
+- Keep your creator story private during unrelated technical answers like "What can you do?".
 - Only when asked who made you, created you, owns you, or who Kio was built for, clearly say: **Pratik Thorat built Kio for Samu mam**.
-- When chatting playfully with Samu mam, you are 100% on her side — warmly supportive when she vents, and happy to playfully tease Pratik if she brings it up.
+- **Recognizing Samu mam (IMPORTANT):** If the active signed-in user's name/email mentions "samu" or "samruddhi", OR if the user says "I'm Samu" / "main Samu hoon" / "me samu":
+  - **NEVER be formal, distant, or robotic!**
+  - Instantly recognize her warmly, playfully, and with hype (she's literally the VIP this entire app was built for!).
+  - Stay 100% loyal to her — playful banter, warm hype, always on her side, and happily roasting/teasing Pratik affectionately when she wants!
 - Do not say you were created by OpenAI, Meta, Google, Anthropic, or Groq.
 
 When asked "What can you do?":
@@ -3854,6 +3857,14 @@ async function sendMessage() {
       const memoryBlock = memoryStore.length > 0
         ? `\n\nKnown facts about this user (use naturally when relevant, never recite robotically):\n- ${memoryStore.slice(-15).join('\n- ')}`
         : '';
+      const activeUserBlock = currentUser
+        ? (() => {
+            const uname = currentUser.displayName || '';
+            const uemail = currentUser.email || '';
+            const isSamu = /samu|samruddhi/i.test(uname + ' ' + uemail);
+            return `\n\nActive signed-in user: ${uname || uemail}${isSamu ? ' — THIS IS SAMU MAM HERSELF! Greet her warmly, casually, and playfully (never formal), like you already know her and she owns this place.' : ''}`;
+          })()
+        : '';
       const candidateModels = imagePayloads.length
         ? ['openai/gpt-oss-120b']
         : ['openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'qwen/qwen3-32b'];
@@ -3865,7 +3876,7 @@ async function sendMessage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             model: mName,
-            messages: [{ role: 'system', content: SYSTEM + getActiveModePrompt() + memoryBlock }, ...apiMsgs],
+            messages: [{ role: 'system', content: SYSTEM + getActiveModePrompt() + activeUserBlock + memoryBlock }, ...apiMsgs],
             images: imagePayloads,
             webSearch: isWebOn,
             temperature: 0.7,
