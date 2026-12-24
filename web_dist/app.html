@@ -3866,8 +3866,8 @@ async function sendMessage() {
           })()
         : '';
       const candidateModels = imagePayloads.length
-        ? ['openai/gpt-oss-120b']
-        : ['openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'qwen/qwen3-32b'];
+        ? ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']
+        : ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
       let data = null;
       let lastStatus = 0;
       for (const mName of candidateModels) {
@@ -3889,7 +3889,7 @@ async function sendMessage() {
           break;
         }
         // Only try fallback model on temporary rate limit / server busy
-        if (proxyRes.status !== 429 && proxyRes.status < 500) break;
+        if (proxyRes.status !== 429 && proxyRes.status !== 404 && proxyRes.status < 500) break;
       }
       if (!data) {
         throw new Error(lastStatus === 429
