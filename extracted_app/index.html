@@ -1605,7 +1605,8 @@ function kbNormalizeUrl(raw) {
   if (!s) return '';
   if (/^https?:\/\//i.test(s)) return s;
   if (/^[\w-]+(\.[\w-]+)+([/?#].*)?$/.test(s)) return 'https://' + s;
-  return 'https://www.google.com/search?q=' + encodeURIComponent(s);
+  const isDesktop = (typeof HAS_ELECTRON !== 'undefined' && HAS_ELECTRON);
+  return (isDesktop ? 'https://www.google.com/search?q=' : 'https://www.bing.com/search?q=') + encodeURIComponent(s);
 }
 function ensureKbElement() {
   if (_kbEl) return _kbEl;
@@ -1636,12 +1637,16 @@ function ensureKbElement() {
     if (badge) badge.textContent = 'Desktop Chromium Engine';
   } else {
     const fr = document.createElement('iframe');
-    fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+    fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
+    fr.addEventListener('load', () => {
+      const st = document.getElementById('kb-status');
+      if (st) st.textContent = _kbCurrentUrl ? 'Loaded (click ↗ if site blocks preview)' : 'Ready';
+    });
     if (_kbCurrentUrl) fr.src = _kbCurrentUrl;
     else fr.srcdoc = KB_START_HTML;
     wrap.appendChild(fr);
     _kbEl = fr;
-    if (badge) badge.textContent = 'Web Preview (some sites block embedding)';
+    if (badge) badge.textContent = 'Web Preview';
   }
   const inp = document.getElementById('kb-url-input');
   if (inp) inp.value = _kbCurrentUrl;
@@ -1674,6 +1679,16 @@ function kbNavigate(rawUrl) {
   if (!el) return;
   const inp = document.getElementById('kb-url-input');
   if (inp) inp.value = url;
+  // Critical: remove srcdoc first because srcdoc overrides src in HTML5 iframes!
+  if (el.tagName === 'IFRAME') {
+    if (!url) {
+      el.removeAttribute('src');
+      el.srcdoc = KB_START_HTML;
+      const st = document.getElementById('kb-status'); if (st) st.textContent = 'Ready';
+      return;
+    }
+    el.removeAttribute('srcdoc');
+  }
   el.src = url;
   const st = document.getElementById('kb-status');
   if (st) st.textContent = 'Opening…';
