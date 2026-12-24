@@ -1502,6 +1502,25 @@ function stripMarkdownForSpeech(md) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+function pickBestNaturalVoice() {
+  const synth = window.speechSynthesis;
+  const voices = synth.getVoices ? synth.getVoices() : [];
+  if (!voices.length) return null;
+  const preferred = [
+    /Natural/i,
+    /Online \(Natural\)/i,
+    /Aria|Jenny|Guy|Neerja|Prabhat/i,
+    /Google UK English Female/i,
+    /Google US English/i,
+    /Samantha|Ava|Karen|Daniel|Moira|Tessa/i,
+    /en-(IN|US|GB)/i
+  ];
+  for (const pat of preferred) {
+    const match = voices.find(v => pat.test(v.name) || (pat.source.startsWith('en-') && pat.test(v.lang)));
+    if (match) return match;
+  }
+  return voices.find(v => /^en/i.test(v.lang)) || voices[0];
+}
 function toggleSpeakMessage(btn, rawText) {
   if (!('speechSynthesis' in window)) {
     showToast('Speech playback not supported on this browser', 'info');
@@ -1516,12 +1535,21 @@ function toggleSpeakMessage(btn, rawText) {
   }
   synth.cancel();
   if (_speakingBtn) _speakingBtn.textContent = 'Speak';
-  const bub = btn ? btn.closest('.bubble') : null;
-  const textToRead = rawText || (bub ? bub.innerText.replace(/Copy|Regenerate|Save Memory|Speak|Stop/g, '') : '');
+  let textToRead = rawText || '';
+  if (!textToRead && btn) {
+    const bub = btn.closest('.bubble');
+    if (bub) {
+      const clone = bub.cloneNode(true);
+      clone.querySelectorAll('.msg-meta, .msg-time, .web-sources, .code-header, .thinking-block, pre').forEach(el => el.remove());
+      textToRead = clone.innerText || clone.textContent || '';
+    }
+  }
   const clean = stripMarkdownForSpeech(textToRead);
   if (!clean) return;
   const utter = new SpeechSynthesisUtterance(clean);
-  utter.rate = 1.03;
+  const voice = pickBestNaturalVoice();
+  if (voice) utter.voice = voice;
+  utter.rate = 0.98;
   utter.pitch = 1.0;
   utter.onend = () => { if (btn) btn.textContent = 'Speak'; _speakingBtn = null; };
   utter.onerror = () => { if (btn) btn.textContent = 'Speak'; _speakingBtn = null; };
