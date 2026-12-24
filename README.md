@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="extracted_app/vexa-logo.png" alt="Vexa Logo" width="112" />
+<img src="extracted_app/vexa-logo.png" alt="Kio Logo" width="112" />
 
-# Vexa
+# Kio
 
 **A minimal, real-time AI workspace with a 3D landing page, multi-LLM switching, cloud sync, image generation, and desktop automation.**
 
@@ -19,7 +19,7 @@
 
 ## Overview
 
-**Vexa** combines a distraction-free, smoked-black frosted glass ChatGPT-style interface with real-time cloud persistence and desktop system control. Users sign in with **Email/Password** or **Google**, start chatting immediately via a fast server-side **Groq** proxy, and can switch to their own API key or provider anytime in **Settings**.
+**Kio** combines a distraction-free, smoked-black frosted glass ChatGPT-style interface with real-time cloud persistence and desktop system control. Users sign in with **Email/Password** or **Google**, start chatting immediately via a fast server-side **Groq** proxy, and can switch to their own API key or provider anytime in **Settings**.
 
 ---
 
@@ -75,13 +75,13 @@ User Browser / Electron App
 ## Project Structure
 
 ```text
-IP-Vexa/
+IP-Kio/
 ├── extracted_app/
-│   ├── index.html          # Main Vexa workspace UI (Web + Electron)
+│   ├── index.html          # Main Kio workspace UI (Web + Electron)
 │   ├── landing.html        # Three.js 3D landing page
 │   ├── main.js             # Electron main process & IPC handlers
 │   ├── preload.js          # Secure contextBridge preload script
-│   ├── vexa-logo.png       # Minimal monochrome Vexa brand mark
+│   ├── vexa-logo.png       # Minimal monochrome Kio brand mark
 │   └── package.json        # Electron desktop config
 ├── web_dist/               # Deployed Firebase Hosting bundle (index.html, app.html, vexa-logo.png)
 ├── netlify/functions/

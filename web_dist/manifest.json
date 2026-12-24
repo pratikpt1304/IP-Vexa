@@ -1,6 +1,6 @@
 {
-  "name": "Vexa — Private AI Workspace",
-  "short_name": "Vexa",
+  "name": "Kio — Private AI Workspace",
+  "short_name": "Kio",
   "description": "Minimal, real-time AI workspace with multi-LLM switching, cloud sync, and image generation.",
   "start_url": "/app.html",
   "scope": "/",
