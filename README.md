@@ -132,7 +132,7 @@ Set the following in your serverless host (Netlify → Site configuration → En
 
 ## Author
 
-Built by **Pratik Thorat** for **Samu mam**.
+Built by **Pratik Thorat**.
 
 [Portfolio](https://pratikthorat.web.app/) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/pratikpt1304) &nbsp;·&nbsp; [GitHub](https://github.com/pratikpt1304)
 
