@@ -3885,8 +3885,22 @@ async function sendMessage() {
           ? 'Rate limit reached (429) — please wait a few seconds and try again'
           : `Proxy ${lastStatus}`);
       }
-      const reply = data?.choices?.[0]?.message?.content?.trim();
+      let reply = data?.choices?.[0]?.message?.content?.trim();
       if (!reply) throw new Error('Empty response');
+      // Guard against Gemini/LLM emitting fake ChatGPT dalle.text2im tool-call JSON
+      if (/\"action\"\s*:\s*\"dalle\.text2im\"/i.test(reply) || /dalle\.text2im/i.test(reply)) {
+        let extractedPrompt = '';
+        try {
+          const parsed = JSON.parse(reply.replace(/^```json\s*|\s*```$/g, '').trim());
+          const inner = typeof parsed.action_input === 'string' ? JSON.parse(parsed.action_input) : parsed.action_input;
+          extractedPrompt = inner?.prompt || '';
+        } catch (e) {
+          const m = reply.match(/"prompt"\s*:\s*"([^"]+)"/i);
+          if (m) extractedPrompt = m[1];
+        }
+        reply = `I can **analyze and describe** uploaded photos, though direct pixel-editing of your original photo isn't available on the free tier yet.` +
+          (extractedPrompt ? `\n\nHere's a ready prompt you can run with \`/image\` to generate something similar:\n\n\`/image ${extractedPrompt}\`` : `\n\nTry \`/image <your idea>\` to generate new artwork!`);
+      }
       removeTyping();
       await streamTextLikeChatGPT(reply, data?.sources || []);
     } catch (e) {
