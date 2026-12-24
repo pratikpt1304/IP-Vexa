@@ -130,9 +130,9 @@ Set the following in your serverless host (Netlify → Site configuration → En
 
 ---
 
-## Authors
+## Author
 
-Built by **Pratik Thorat** & **Samu Gangad**
+Built by **Pratik Thorat** for **Samu mam**.
 
 [Portfolio](https://pratikthorat.web.app/) &nbsp;·&nbsp; [LinkedIn](https://www.linkedin.com/in/pratikpt1304) &nbsp;·&nbsp; [GitHub](https://github.com/pratikpt1304)
 
