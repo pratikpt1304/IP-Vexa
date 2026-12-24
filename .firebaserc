@@ -5,8 +5,8 @@
   "targets": {
     "logicq-clanguage": {
       "hosting": {
-        "vexa": [
-          "vexa-ai-app"
+        "kio": [
+          "kio-ai-app"
         ]
       }
     }

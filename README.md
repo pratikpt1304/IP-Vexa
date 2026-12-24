@@ -6,12 +6,12 @@
 
 **A minimal, real-time AI workspace with a 3D landing page, multi-LLM switching, cloud sync, image generation, and desktop automation.**
 
-[![Live Demo](https://img.shields.io/badge/Live%20App-vexa--ai--app.web.app-171717?style=flat-square&logo=firebase&logoColor=white)](https://vexa-ai-app.web.app)
+[![Live Demo](https://img.shields.io/badge/Live%20App-kio--ai--app.web.app-171717?style=flat-square&logo=firebase&logoColor=white)](https://kio-ai-app.web.app)
 [![Groq](https://img.shields.io/badge/Default%20AI-Groq%20%7C%20gpt--oss--120b-171717?style=flat-square)](https://console.groq.com)
 [![Electron](https://img.shields.io/badge/Desktop-Electron%2028-171717?style=flat-square&logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-171717?style=flat-square)](LICENSE)
 
-[Live Landing Page](https://vexa-ai-app.web.app) &nbsp;·&nbsp; [Open Workspace](https://vexa-ai-app.web.app/app) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Slash Commands](#slash-commands) &nbsp;·&nbsp; [Run Locally](#run-locally)
+[Live Landing Page](https://kio-ai-app.web.app) &nbsp;·&nbsp; [Open Workspace](https://kio-ai-app.web.app/app) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Slash Commands](#slash-commands) &nbsp;·&nbsp; [Run Locally](#run-locally)
 
 </div>
 

@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "target": "vexa",
+    "target": "kio",
     "public": "web_dist",
     "ignore": [
       "firebase.json",
