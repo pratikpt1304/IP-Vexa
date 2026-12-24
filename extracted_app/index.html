@@ -557,10 +557,11 @@
   #kio-browser-panel {
     display: none;
     flex-direction: column;
+    position: relative;
     flex: 0 0 46%;
     width: 46%;
-    min-width: 320px;
-    max-width: 680px;
+    min-width: 300px;
+    max-width: 82%;
     height: 100%;
     border-left: 1px solid rgba(255,255,255,0.1);
     background: rgba(12,12,15,0.96);
@@ -570,6 +571,26 @@
     overflow: hidden;
   }
   #kio-browser-panel.open { display: flex; }
+  #kio-browser-panel.fullscreen {
+    position: fixed !important;
+    inset: 46px 0 0 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: none !important;
+    border-left: none !important;
+    z-index: 1500 !important;
+  }
+  .kb-resizer {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    cursor: ew-resize;
+    z-index: 40;
+    background: transparent;
+    transition: background 0.15s ease;
+  }
+  .kb-resizer:hover, .kb-resizer.dragging { background: rgba(255,255,255,0.22); }
+  #kio-browser-panel.fullscreen .kb-resizer { display: none; }
   .kb-bar {
     display: flex; align-items: center; gap: 6px;
     padding: 8px 10px;
@@ -1346,6 +1367,7 @@
 
   <!-- Built-in Kio Browser Side Panel (Full Chromium webview in Electron Desktop, sandboxed preview on Web/PWA) -->
   <div id="kio-browser-panel">
+    <div class="kb-resizer" id="kb-resizer" title="Drag to resize"></div>
     <div class="kb-bar">
       <button class="kb-btn" onclick="kbBack()" title="Back">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1358,6 +1380,9 @@
       </button>
       <input type="text" id="kb-url-input" class="kb-url" placeholder="Enter URL or search Google..." onkeydown="if(event.key==='Enter') kbNavigate(this.value)" />
       <button class="kb-ask-btn" onclick="kbAskAboutPage()" title="Read this page and ask Kio">Ask Kio</button>
+      <button class="kb-btn" id="kb-fs-btn" onclick="kbToggleFullscreen()" title="Toggle Fullscreen">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
       <button class="kb-btn" onclick="kbOpenExternal()" title="Open in browser tab">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       </button>
@@ -1709,6 +1734,45 @@ function kbReload() {
   if (typeof _kbEl.reload === 'function') _kbEl.reload();
   else _kbEl.src = _kbCurrentUrl;
 }
+function kbToggleFullscreen() {
+  const panel = document.getElementById('kio-browser-panel');
+  const btn = document.getElementById('kb-fs-btn');
+  if (!panel) return;
+  const isFs = panel.classList.toggle('fullscreen');
+  if (btn) {
+    btn.title = isFs ? 'Exit Fullscreen' : 'Toggle Fullscreen';
+    btn.innerHTML = isFs
+      ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
+      : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+  }
+}
+(function initKbResizer() {
+  document.addEventListener('mousedown', (e) => {
+    const resizer = e.target.closest && e.target.closest('#kb-resizer');
+    if (!resizer) return;
+    const panel = document.getElementById('kio-browser-panel');
+    if (!panel || panel.classList.contains('fullscreen')) return;
+    e.preventDefault();
+    resizer.classList.add('dragging');
+    const prevPointer = _kbEl ? _kbEl.style.pointerEvents : '';
+    if (_kbEl) _kbEl.style.pointerEvents = 'none';
+    const onMove = (ev) => {
+      const newW = Math.min(window.innerWidth * 0.85, Math.max(300, window.innerWidth - ev.clientX));
+      panel.style.flex = `0 0 ${newW}px`;
+      panel.style.width = `${newW}px`;
+      panel.style.maxWidth = '85%';
+    };
+    const onUp = () => {
+      resizer.classList.remove('dragging');
+      if (_kbEl) _kbEl.style.pointerEvents = prevPointer;
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+})();
+
 function kbOpenExternal() {
   window.open(_kbCurrentUrl, '_blank', 'noopener,noreferrer');
 }
