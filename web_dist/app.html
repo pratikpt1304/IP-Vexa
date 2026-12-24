@@ -557,16 +557,17 @@
   #kio-browser-panel {
     display: none;
     flex-direction: column;
-    width: 48%;
-    min-width: 340px;
-    max-width: 780px;
+    flex: 0 0 46%;
+    width: 46%;
+    min-width: 320px;
+    max-width: 680px;
     height: 100%;
     border-left: 1px solid rgba(255,255,255,0.1);
-    background: rgba(12,12,15,0.94);
+    background: rgba(12,12,15,0.96);
     backdrop-filter: blur(28px);
     -webkit-backdrop-filter: blur(28px);
     z-index: 30;
-    flex-shrink: 0;
+    overflow: hidden;
   }
   #kio-browser-panel.open { display: flex; }
   .kb-bar {
@@ -1138,20 +1139,29 @@
   }
   #sidebar-backdrop.open { display: block; }
 
+  /* Hide Electron window controls outside desktop Electron runtime */
+  body:not(.is-electron) .tb-controls { display: none !important; }
+  /* Prevent flex overflow when Kio Browser or Canvas is open */
+  #chat { min-width: 0 !important; overflow-x: hidden !important; }
+  .welcome-prompts, .suggestions { flex-wrap: wrap; justify-content: center; }
+  .chip, .suggestion-btn { white-space: nowrap; }
+
   /* ── MOBILE RESPONSIVE LAYOUT ── */
   @media (max-width: 768px) {
     body { height: 100dvh; }
     .tb-controls { display: none !important; }
-    #workspace-container:has(#sidebar-backdrop.open) {
-      z-index: 1200 !important;
+    #workspace-container:has(#sidebar-backdrop.open),
+    #workspace-container:has(#history-sidebar[style*="display: flex"]) {
+      z-index: 2000 !important;
     }
+    #sidebar-backdrop { z-index: 2005 !important; }
     #history-sidebar {
       position: fixed !important;
       top: 0; left: 0; bottom: 0;
       width: min(290px, 84vw) !important;
       background: rgba(14, 14, 16, 0.98) !important;
       box-shadow: 24px 0 60px rgba(0, 0, 0, 0.8);
-      z-index: 1200 !important;
+      z-index: 2010 !important;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
       overflow-y: auto;
@@ -1184,7 +1194,7 @@
   <button class="icon-btn" onclick="toggleHistorySidebar()" title="Toggle sidebar">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
   </button>
-  <div class="tb-logo" style="padding:0; overflow:hidden; background:none; border-radius:6px;"><img src="./vexa-logo.png?v=7" alt="Vexa" style="width:22px; height:22px; object-fit:cover; display:block;" /></div>
+  <div class="tb-logo" style="padding:0; overflow:hidden; background:none; border-radius:6px;"><img src="./vexa-logo.png?v=7" alt="Kio" style="width:22px; height:22px; object-fit:cover; display:block;" /></div>
   <span class="tb-title">Kio</span>
   <div class="tb-spacer"></div>
   <div style="display:flex; align-items:center; gap:10px; -webkit-app-region:no-drag;">
@@ -1262,7 +1272,7 @@
 
     <!-- Welcome screen -->
     <div class="welcome" id="welcome" style="display:none">
-      <div class="welcome-orb" style="padding:0; overflow:hidden; background:none; border:none;"><img src="./vexa-logo.png?v=7" alt="Vexa Logo" style="width:100%; height:100%; object-fit:cover; display:block;" /></div>
+      <div class="welcome-orb" style="padding:0; overflow:hidden; background:none; border:none;"><img src="./vexa-logo.png?v=7" alt="Kio Logo" style="width:100%; height:100%; object-fit:cover; display:block;" /></div>
       <div class="welcome-title">How can I help you?</div>
       <div class="welcome-sub">Your private AI workspace, ready when you are.</div>
       <div class="chips">
@@ -1578,10 +1588,18 @@ function getActiveModePrompt() {
 
 // ── BUILT-IN KIO BROWSER ──
 let _kbEl = null;
-let _kbCurrentUrl = 'https://en.wikipedia.org';
+let _kbCurrentUrl = '';
+const KB_START_HTML = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c0c0f;color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:24px;box-sizing:border-box;text-align:center;}
+h2{font-size:20px;margin:0 0 8px;letter-spacing:-0.02em;}
+p{font-size:13px;color:rgba(255,255,255,0.58);margin:0 0 22px;max-width:340px;line-height:1.5;}
+.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:380px;}
+a{color:#fff;text-decoration:none;font-size:12.5px;font-weight:500;padding:8px 15px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);}
+a:hover{background:rgba(255,255,255,0.16);}
+</style></head><body><h2>Kio Browser</h2><p>Type any URL or search query in the bar above, or jump to a quick link below.</p><div class="links"><a href="https://developer.mozilla.org" target="_blank">MDN Docs</a><a href="https://github.com" target="_blank">GitHub</a><a href="https://stackoverflow.com" target="_blank">Stack Overflow</a><a href="https://www.wikipedia.org" target="_blank">Wikipedia</a></div></body></html>`;
 function kbNormalizeUrl(raw) {
   const s = String(raw || '').trim();
-  if (!s) return 'https://en.wikipedia.org';
+  if (!s) return '';
   if (/^https?:\/\//i.test(s)) return s;
   if (/^[\w-]+(\.[\w-]+)+([/?#].*)?$/.test(s)) return 'https://' + s;
   return 'https://www.google.com/search?q=' + encodeURIComponent(s);
@@ -1609,14 +1627,15 @@ function ensureKbElement() {
       _kbCurrentUrl = e.url;
       const inp = document.getElementById('kb-url-input'); if (inp) inp.value = e.url;
     });
-    wv.src = _kbCurrentUrl;
+    wv.src = _kbCurrentUrl || 'https://www.google.com';
     wrap.appendChild(wv);
     _kbEl = wv;
     if (badge) badge.textContent = 'Desktop Chromium Engine';
   } else {
     const fr = document.createElement('iframe');
     fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-    fr.src = _kbCurrentUrl;
+    if (_kbCurrentUrl) fr.src = _kbCurrentUrl;
+    else fr.srcdoc = KB_START_HTML;
     wrap.appendChild(fr);
     _kbEl = fr;
     if (badge) badge.textContent = 'Web Preview (some sites block embedding)';
@@ -1634,6 +1653,13 @@ function toggleKioBrowser(forceOpen) {
     ensureKbElement();
     const canvas = document.getElementById('canvas-panel');
     if (canvas && canvas.classList.contains('open')) closeCanvas();
+    // Auto-collapse sidebar on <=1440px so center chat + browser both fit cleanly
+    if (window.innerWidth <= 1440) {
+      const sb = document.getElementById('history-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (sb && sb.style.display !== 'none') sb.style.display = 'none';
+      if (bd) bd.classList.remove('open');
+    }
   }
 }
 function kbNavigate(rawUrl) {
@@ -1837,6 +1863,7 @@ Style & Personality:
 
 // ── INIT ──
 window.addEventListener('DOMContentLoaded', () => {
+  if (typeof HAS_ELECTRON !== 'undefined' && HAS_ELECTRON) document.body.classList.add('is-electron');
   if (typeof mermaid !== 'undefined') mermaid.initialize({ startOnLoad: false, theme: 'dark' });
 
   document.getElementById('search-toggle').checked = true;
@@ -2640,7 +2667,7 @@ function showWelcome() {
     welcomeEl.className = 'welcome';
     welcomeEl.id = 'welcome';
     welcomeEl.innerHTML = `
-      <div class="welcome-orb" style="padding:0; overflow:hidden; background:none; border:none;"><img src="./vexa-logo.png?v=7" alt="Vexa Logo" style="width:100%; height:100%; object-fit:cover; display:block;" /></div>
+      <div class="welcome-orb" style="padding:0; overflow:hidden; background:none; border:none;"><img src="./vexa-logo.png?v=7" alt="Kio Logo" style="width:100%; height:100%; object-fit:cover; display:block;" /></div>
       <div class="welcome-title">Kio</div>
       <div class="welcome-sub">Your private AI workspace, ready when you are.</div>
       <div class="chips">
@@ -2800,7 +2827,7 @@ function addBubble(role, text, silent = false) {
   const av = document.createElement('div');
   av.className = `avatar ${role}`;
   if (role === 'ai') {
-    av.innerHTML = '<img src="./vexa-logo.png?v=7" alt="Vexa" style="width:100%;height:100%;object-fit:cover;display:block;" />';
+    av.innerHTML = '<img src="./vexa-logo.png?v=7" alt="Kio" style="width:100%;height:100%;object-fit:cover;display:block;" />';
   } else {
     av.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
   }
@@ -3121,7 +3148,7 @@ function showTyping(label = 'Kio is thinking…') {
   row.className = 'msg-row ai'; row.id = 'typing';
   const av = document.createElement('div');
   av.className = 'avatar ai';
-  av.innerHTML = '<img src="./vexa-logo.png?v=7" alt="Vexa" style="width:100%;height:100%;object-fit:cover;display:block;" />';
+  av.innerHTML = '<img src="./vexa-logo.png?v=7" alt="Kio" style="width:100%;height:100%;object-fit:cover;display:block;" />';
   const bub = document.createElement('div');
   bub.className = 'bubble ai';
   bub.innerHTML = `<div class="vexa-loader"><div class="vexa-matrix">${'<span></span>'.repeat(16)}</div><span class="vexa-thinking-label">${label}</span></div>`;
@@ -3916,7 +3943,7 @@ async function sendMessage() {
 <div id="auth-modal-overlay" onclick="if(event.target===this) closeAuthModal()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.68); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); z-index:10002; align-items:center; justify-content:center; padding:20px;">
   <div style="width:100%; max-width:390px; background:rgba(24,24,27,0.88); backdrop-filter:blur(36px); border:1px solid rgba(255,255,255,0.16); border-radius:24px; padding:28px 24px; box-shadow:0 30px 70px rgba(0,0,0,0.7), var(--specular); position:relative; text-align:center;">
     <button id="auth-close-btn" class="close-modal-btn" onclick="closeAuthModal()" style="display:none;">✕</button>
-    <img src="./vexa-logo.png?v=7" alt="Vexa" style="width:44px; height:44px; border-radius:12px; margin-bottom:12px;" />
+    <img src="./vexa-logo.png?v=7" alt="Kio" style="width:44px; height:44px; border-radius:12px; margin-bottom:12px;" />
     <h2 style="font-size:19px; font-weight:700; margin-bottom:6px; color:#fff;">Sign in to Kio</h2>
     <p style="font-size:12.5px; color:var(--muted); margin-bottom:18px;">Sync your chats & memory securely across devices.</p>
     <input type="email" id="auth-email" placeholder="Email address" style="width:100%; padding:11px 14px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:12px; color:#fff; font-size:13px; margin-bottom:10px; outline:none;" />
