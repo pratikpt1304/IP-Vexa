@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kio-pwa-v8';
+const CACHE_NAME = 'kio-pwa-v9';
 const SHELL_ASSETS = ['/', '/app.html', '/manifest.json', '/vexa-logo.png?v=7'];
 
 self.addEventListener('install', (event) => {
